@@ -235,7 +235,7 @@ export const en = {
   "evolution.ascend": "Ascend",
   "evolution.energyTitle": "Generate energy",
   "evolution.energyBody":
-    "Hatch swarmlings to gain territory. Your first nexus costs {meat} biomass and 1 territory in Structures. Build more to ascend faster, even while you’re away.",
+    "Hatch swarmlings to gain territory. Your first nexus costs {meat} biomass and {territory} territory in Structures. Build more to ascend faster, even while you’re away.",
   "evolution.confirmTitle": "Ascend now?",
   "evolution.confirmBody":
     "Your colony will reset immediately. Your production bonus will increase to ×{n}.",

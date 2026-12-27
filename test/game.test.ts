@@ -128,6 +128,44 @@ test("each ascension doubles the energy target and Nexus output through level 10
   colony.stock.energy = 1e200;
   assert.throws(() => ascend(colony), /Ascension unavailable/);
 });
+test("a save between Nexus ticks cannot delay the exact ascension time", () => {
+  for (const level of [0, 1, 25, 99]) {
+    const c = start(0);
+    c.ascensions = level;
+    c.stock.nexus = 1;
+    const saved = advance(c, 120);
+    const end = 10_000_000;
+    const early = advance(saved, end - 1);
+    assert.throws(() => ascend(early), /Ascension unavailable/);
+    const ready = advance(saved, end);
+    assert.equal(ready.stock.energy, 1000 * 2 ** level);
+    assert.equal(advance(early, end).stock.energy, ready.stock.energy);
+    assert.equal(ascend(ready).ascensions, level + 1);
+  }
+});
+test("repeated saves at high multipliers keep the same energy as one visit", () => {
+  let c = start(0);
+  c.ascensions = 10;
+  c.stock.nexus = 1;
+  for (let i = 1; i < 29; i++)
+    c = advance(c, Math.floor((10_000_000 * i) / 29));
+  assert.equal(advance(c, 10_000_000).stock.energy, 1_024_000);
+});
+test("fractional preview times preserve sub-millisecond energy", () => {
+  const c = start(0);
+  c.stock.nexus = 1;
+  const preview = advance(c, 0.5);
+  assert.equal(preview.stock.energy, 0.00005);
+  assert.equal(advance(preview, 1).stock.energy, 0.0001);
+});
+test("Nexus production preserves energy spent on upgrades through split sessions", () => {
+  const c = start(0);
+  c.stock.nexus = 3;
+  const spent = buy(advance(c, 17_000), "synapse", 1);
+  assert.equal(advance(spent, 20_000).stock.energy, 1);
+  c.stock.energy = 1e200;
+  assert.equal(advance(c, 5000).stock.energy, 1e200);
+});
 test("quotes enforce scaling, caps and one structure per purchase", () => {
   const c = start(1000);
   c.stock.meat = 999;

@@ -86,12 +86,19 @@ function item(
     description,
   };
 }
+export const nexus = item(
+  "nexus",
+  "Nexus",
+  { meat: 1000, territory: 1 },
+  "energy",
+  0.1,
+);
 export const catalog = [
   ...workers,
   ...scouts,
   item("hatchery", "Hatchery", { meat: 250 }, "larva", 2),
   item("expansion", "Expansion", { territory: 5 }, "larva", 10),
-  item("nexus", "Nexus", { meat: 1000, territory: 1 }, "energy", 0.1),
+  nexus,
   item(
     "metabolism",
     "Metabolism",

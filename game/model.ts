@@ -2,6 +2,7 @@ import { ascensionBonus, evolution } from "./evolution.ts";
 import {
   catalog,
   initial,
+  nexus,
   resources,
   workers,
   scouts,
@@ -136,8 +137,8 @@ function segment(c: Colony, dt: number) {
 }
 
 // Splitting an interval at a save can leave the result a few ulps
-// below an integer. Keep real fractional populations between purchases.
-function population(value: number) {
+// below an integer. Keep real fractions between purchases.
+function snapInteger(value: number) {
   const whole = Math.round(value);
   const tolerance = Math.min(1e-8, 2 * Number.EPSILON * whole);
   return Math.abs(value - whole) <= tolerance ? whole : value;
@@ -151,7 +152,7 @@ function cascade(c: Colony, dt: number) {
     stock = step.stock;
     dt -= step.dt;
   }
-  for (const { id } of workers) stock[id] = population(stock[id]);
+  for (const { id } of workers) stock[id] = snapInteger(stock[id]);
   return { stock, earned };
 }
 // Drone output cannot fall between orders. Find the first eligible
@@ -221,13 +222,24 @@ export function settleProjects(c: Colony, cutover: number): Colony {
     true,
   );
 }
+// A Nexus earns 0.0001 energy per millisecond before bonuses. Accumulate
+// those units as integers so a save cannot move an exact price boundary.
+function energyAfter(c: Colony, ms: number) {
+  const { energy, nexus: count } = c.stock;
+  if (!count) return energy;
+  const ticksPerEnergy = 1000 / output(c, nexus);
+  const ticks = energy * ticksPerEnergy + count * ms;
+  return Math.min(limit, snapInteger(ticks) / ticksPerEnergy);
+}
+
 function simulate(c: Colony, now: number, legacy: boolean): Colony {
   if (now <= c.at) return c;
   const dt = (now - c.at) / 1000,
     { stock, earned } = cascade(c, dt),
     rates = production(c);
-  for (const key of resources.slice(1))
+  for (const key of ["larva", "territory"])
     stock[key] = Math.min(limit, stock[key] + rates[key] * dt);
+  stock.energy = energyAfter(c, now - c.at);
   const funding = credit(c, now - c.at, stock, earned, legacy);
   const harvest = c.harvest + earned;
   const records = produced(c, stock, rates.territory * dt);

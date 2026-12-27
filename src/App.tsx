@@ -1,3 +1,4 @@
+import { nexus } from "../game/catalog.ts";
 import { readPreference, savePreference } from "./preferences.ts";
 import { useEffect, useState } from "react";
 
@@ -161,7 +162,12 @@ function Evolution({ c, act, busy }: Controls) {
           <Art id="nexus" />
           <div>
             <h2>{t("evolution.energyTitle")}</h2>
-            <p>{t("evolution.energyBody", { meat: format(1000) })}</p>
+            <p>
+              {t("evolution.energyBody", {
+                meat: format(nexus.cost.meat),
+                territory: format(nexus.cost.territory),
+              })}
+            </p>
           </div>
         </section>
       )}
