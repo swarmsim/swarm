@@ -82,9 +82,9 @@ The game is available in English and German. It follows the browser's preferred 
 
 ## Evolution
 
-The first ascension costs **1,000 energy**. Each ascension permanently doubles production, including energy, and doubles the next target to **2,000**, **4,000**, **8,000** and so on. The limit is 100 ascensions.
+The first ascension costs **1,000 energy**. Each ascension permanently doubles production, including energy. With the same number of nexuses, each new target adds **5% of the first wait**. After `n` completed ascensions, the next target is `(1,000 + 50 × n) × 2ⁿ` energy. The first four targets are 1,000, 2,100, 4,400 and 9,200 energy. The limit is 100 ascensions.
 
-Build more nexuses to shorten the wait. From zero energy, five nexuses take 33 minutes and 20 seconds to reach the target at any level. Ten take 16 minutes and 40 seconds. Evolution shows the time remaining at your current rate, including production while away. Spending energy on upgrades delays ascension.
+Build more nexuses to shorten the wait. Starting from zero energy with five nexuses, the first ascension takes 33 minutes and 20 seconds. Each subsequent ascension takes another 100 seconds, reaching 3 hours, 18 minutes and 20 seconds for the 100th. Ten nexuses halve those times. Evolution shows the time remaining at your current rate, including production while away. Spending energy on upgrades delays ascension.
 
 Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, records, ascension bonuses, projects and rewards. Existing saves keep their energy and completed ascensions. The new target applies to the current run.
 

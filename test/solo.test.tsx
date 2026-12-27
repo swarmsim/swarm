@@ -550,28 +550,34 @@ it("tracks the rising energy target across offline production, ascension and rel
   await screen.findByText("Vesper Prime");
   press("Evolution");
   const bar = screen.getByRole("progressbar", { name: "Energy" });
-  expect(bar.getAttribute("max")).toBe("2000");
+  expect(screen.getByText(/extra 5% of the first wait/)).toBeTruthy();
+  expect(bar.getAttribute("max")).toBe("2100");
   expect(bar.getAttribute("value")).toBe("1000");
-  expect(screen.getByText("1,000 / 2,000 energy")).toBeTruthy();
-  expect(screen.getByText("Ready in 00:16:40")).toBeTruthy();
+  expect(screen.getByText("1,000 / 2,100 energy")).toBeTruthy();
+  expect(screen.getByText("Ready in 00:18:20")).toBeTruthy();
   const button = screen.getByRole("button", { name: "Ascend" });
   expect(button.hasAttribute("disabled")).toBe(true);
   clock.mockReturnValue(2_000_000);
   fireEvent(document, new Event("visibilitychange"));
+  expect(button.hasAttribute("disabled")).toBe(true);
+  expect(screen.getByText("Ready in 00:01:40")).toBeTruthy();
+  clock.mockReturnValue(2_100_000);
+  fireEvent(document, new Event("visibilitychange"));
   expect(button.hasAttribute("disabled")).toBe(false);
-  expect(screen.getByText("2,000 / 2,000 energy")).toBeTruthy();
+  expect(screen.getByText("2,100 / 2,100 energy")).toBeTruthy();
   expect(screen.queryByText(/Ready in/)).toBeNull();
   press("Ascend");
   expect(screen.getByText(/bonus will increase to ×4/)).toBeTruthy();
   press("Reset and ascend");
-  await screen.findByText("0 / 4,000 energy");
+  await screen.findByText("0 / 4,400 energy");
   expect(screen.queryByText(/Ready in/)).toBeNull();
   view.unmount();
   setLanguage("de");
   render(<App />);
   await screen.findByText("Vesper Prime");
   press("Evolution");
-  expect(screen.getByText("0 / 4.000 Energie")).toBeTruthy();
+  expect(screen.getByText("0 / 4.400 Energie")).toBeTruthy();
+  expect(screen.getByText(/5 % der ersten Wartezeit/)).toBeTruthy();
   expect(
     screen.getByRole("button", { name: "Aufsteigen" }).hasAttribute("disabled"),
   ).toBe(true);
@@ -591,20 +597,20 @@ it("shows the last fraction of energy and time before an ascension", async () =>
   press("Evolution");
   expect(screen.getByText("Ready in 00:00:05")).toBeTruthy();
   c.ascensions = 10;
-  c.stock.energy = 1_024_000 - 0.001;
+  c.stock.energy = 1_536_000 - 0.001;
   localStorage.setItem(
     saveKey,
     JSON.stringify({ name: "Vega", version: 2, id: "near", colony: c }),
   );
   fireEvent(window, new StorageEvent("storage", { key: saveKey }));
   await screen.findByText("Ready in 00:00:01");
-  expect(screen.getByText("<0.01 energy left to reach 1.02M")).toBeTruthy();
+  expect(screen.getByText("<0.01 energy left to reach 1.53M")).toBeTruthy();
 });
 
 it("replaces ascension instructions with a final multiplier at level 100", async () => {
   const c = start(Date.now());
   c.ascensions = 99;
-  c.stock.energy = 1000 * 2 ** 99;
+  c.stock.energy = 5950 * 2 ** 99;
   localStorage.setItem(
     saveKey,
     JSON.stringify({ name: "Vega", version: 1, id: "end", colony: c }),

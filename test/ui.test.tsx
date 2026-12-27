@@ -615,17 +615,17 @@ it("invalidates a pending ascension confirmation when another tab ascends", asyn
     document.dispatchEvent(new Event("visibilitychange"));
   });
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByText("0 / 2,000 energy")).toBeTruthy();
+  expect(screen.getByText("0 / 2,100 energy")).toBeTruthy();
 });
 it("distinguishes a nearly full energy bar from an affordable late ascension", async () => {
   const c = start(0);
   c.ascensions = 99;
-  c.stock.energy = 999.999 * 2 ** 99;
+  c.stock.energy = 5949.999 * 2 ** 99;
   serveColony(c);
   render(<App />);
   await screen.findByText("Vesper Prime");
   press("Evolution");
-  expect(screen.getByText("6.33e26 energy left to reach 6.33e32")).toBeTruthy();
+  expect(screen.getByText("6.33e26 energy left to reach 3.77e33")).toBeTruthy();
   expect(
     screen.getByRole("button", { name: "Ascend" }).hasAttribute("disabled"),
   ).toBe(true);

@@ -221,3 +221,10 @@
 - Reproduced blocked first hatches with a saved bulk order and an obsolete ascension suggestion at level 100. Added guidance for the first drones without changing the saved quantity and retired the suggestion after the last bonus.
 - Passed 96 Node and 93 UI tests with coverage, both production builds, Docker, formatting and git diff checks. Vite reported the existing large chunk and Lucide directive warnings. Peak crapper score was 9.8 and dryer found no duplicates at 0.8. Tests caught all 36 selected mutations in the rules, energy calculation and UI.
 - Checked the production builds in isolated Chrome contexts against an in-memory ranked database and local solo saves. Verified English and German at 320, 390, 768, 1024 and 1440 pixels, including the last reset and reload. Removed the temporary checks and prepared the commits for main.
+
+## Progressive ascension waits · 2026-12-27
+
+- Reviewed the shared evolution calculation on clean main at 3216774. Confirmed that exactly matching the Nexus multiplier kept the wait constant. Reproduced early unlocks in the simulation and ranked API, plus outdated targets and countdowns in both editions.
+- Added 50 base energy per completed ascension before applying the production multiplier. This adds 5% of the original wait each time. Kept historical replay and production unchanged. Updated English and German guidance and the README.
+- Checked all 100 levels with 1 through 100 nexuses, exporting and importing a backup during each run. All 10,000 cases stayed locked one millisecond before the expected time and unlocked on time. With five nexuses the wait increases from 2,000 seconds to 11,900 seconds.
+- Passed 96 Node and 93 UI tests, both production builds, formatting and git diff checks. Verified both translations and the countdown at the previous target. Peak crapper score was 9.8, dryer found no duplication at 0.8 and the tests caught all eight mutations in the evolution rules.

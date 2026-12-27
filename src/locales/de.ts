@@ -231,7 +231,7 @@ export const de: Record<Key, string> = {
   "evolution.final": "Endgültiger Multiplikator ×{n}",
   "evolution.title": "Gründe eine neue Kolonie",
   "evolution.body":
-    "Jeder Aufstieg verdoppelt dauerhaft deine Produktion und den Energiebedarf für den nächsten Aufstieg. Der Aufstieg setzt Ressourcen, Einheiten, Gebäude und Upgrades zurück. Name, Gesamtbiomasse, Aufstiegsboni, Projekte und Belohnungen bleiben erhalten.",
+    "Jeder Aufstieg verdoppelt dauerhaft deine Produktion. Bei gleicher Anzahl an Nexus verlängert sich die Wartezeit pro Stufe um {percent} % der ersten Wartezeit. Der Aufstieg setzt Ressourcen, Einheiten, Gebäude und Upgrades zurück. Name, Gesamtbiomasse, Aufstiegsboni, Projekte und Belohnungen bleiben erhalten.",
   "evolution.multiplier": "Aktueller Multiplikator ×{n}",
   "evolution.progress": "{have} / {need} Energie",
   "evolution.remaining": "Noch {remaining} Energie bis zum Ziel von {need}",

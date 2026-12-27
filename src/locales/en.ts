@@ -229,7 +229,7 @@ export const en = {
   "evolution.final": "Final multiplier ×{n}",
   "evolution.title": "Seed a new colony",
   "evolution.body":
-    "Each ascension permanently doubles production and the energy needed to ascend again. Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, ascension bonuses, projects and rewards.",
+    "Each ascension permanently doubles production. With the same number of nexuses, each new target takes an extra {percent}% of the first wait. Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, ascension bonuses, projects and rewards.",
   "evolution.multiplier": "Current multiplier ×{n}",
   "evolution.progress": "{have} / {need} energy",
   "evolution.remaining": "{remaining} energy left to reach {need}",
