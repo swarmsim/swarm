@@ -39,7 +39,14 @@ import {
   type World,
 } from "./projects.ts";
 export { catalog };
-export type Order = number | "max";
+export type Order = number | "half" | "max";
+export function isOrder(value: unknown): value is Order {
+  return (
+    value === "max" ||
+    value === "half" ||
+    (typeof value === "number" && Number.isSafeInteger(value) && value > 0)
+  );
+}
 export type LogEntry = { time: number; id: string; quantity: number };
 export type Colony = {
   at: number;
@@ -338,6 +345,12 @@ function imprecise(current: number, quantity: number) {
   // crossing a power of two. Allow only sub-unit floating-point noise.
   return Math.abs(total - current - quantity) > 1e-8;
 }
+function batchQuantity(current: number, max: number, order: Order) {
+  if (typeof order === "number") return order;
+  // Half of a reachable gain may itself fall between two stored counts.
+  const count = order === "half" ? maxBatch(current, Math.floor(max / 2)) : max;
+  return Math.max(1, count);
+}
 export function quote(c: Colony, id: string, order: Order) {
   const item = lookup(id);
   const flat = item.group === "Units";
@@ -351,7 +364,7 @@ export function quote(c: Colony, id: string, order: Order) {
   const max = flat
     ? maxBatch(c.stock[id], available)
     : Math.min(1, available, 100 - c.stock[id]);
-  const quantity = order === "max" ? Math.max(1, max) : order;
+  const quantity = batchQuantity(c.stock[id], max, order);
   const cost = Object.fromEntries(
     entries.map(([k, n]) => [k, n * quantity * factor]),
   );
@@ -368,8 +381,7 @@ function record(c: Colony, id: string, quantity: number) {
   return [{ time: c.at, id, quantity }, ...c.log].slice(0, 20);
 }
 export function buy(c: Colony, id: string, order: Order): Colony {
-  if (order !== "max" && (!Number.isSafeInteger(order) || order < 1))
-    throw new Error("Invalid quantity");
+  if (!isOrder(order)) throw new Error("Invalid quantity");
   const { quantity, cost, canBuy } = quote(c, id, order);
   if (!canBuy) throw new Error("Insufficient resources");
   const stock = { ...c.stock };

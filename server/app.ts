@@ -10,7 +10,14 @@ import express, {
 import compression from "compression";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
-import { start, advance, buy, ascend, type Colony } from "../game/model.ts";
+import {
+  start,
+  advance,
+  buy,
+  ascend,
+  isOrder,
+  type Colony,
+} from "../game/model.ts";
 import { colonyReader } from "./migration.ts";
 import { projections } from "./projection.ts";
 import { leaderboard } from "./standings.ts";
@@ -67,10 +74,7 @@ function apply(p: Player, body: Record<string, unknown>) {
       break;
     }
     case "buy": {
-      if (
-        typeof body.id !== "string" ||
-        (typeof body.order !== "number" && body.order !== "max")
-      )
+      if (typeof body.id !== "string" || !isOrder(body.order))
         throw Error("Invalid order");
       p.colony = buy(p.colony, body.id, body.order);
       break;

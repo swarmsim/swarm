@@ -112,6 +112,25 @@ test("scores cannot be posted, invalid actions do not spend a revision", async (
     200,
   );
 });
+test("ranked 50% hatches use the resources at purchase time", async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const api = await serve();
+  t.after(api.close);
+  const { cookie } = await joinGame(api.request);
+  await hatch(api, cookie, 3);
+  now += 30000;
+  const result = await api.request("action", cookie, {
+    type: "buy",
+    id: "drone",
+    order: "half",
+    version: 1,
+  });
+  assert.equal(result.status, 200);
+  const { colony } = await result.json();
+  assert.equal(colony.stock.drone, 7);
+  assert.equal(colony.stock.meat, 55);
+});
 test("ranked ascensions require the full server-calculated energy each run", async (t) => {
   let now = Date.now();
   t.mock.method(Date, "now", () => now);

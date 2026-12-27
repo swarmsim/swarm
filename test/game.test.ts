@@ -234,6 +234,40 @@ test("a hatch that cannot increase the stored count never consumes resources", (
   c.stock.larva = 10000;
   assert.ok(buy(c, "drone", "max").stock.drone > c.stock.drone);
 });
+test("50% halves the affordable unit count and recalculates after each hatch", () => {
+  const c = start(0);
+  Object.assign(c.stock, { meat: 10000, drone: 900, larva: 20 });
+  const q = quote(c, "queen", "half");
+  assert.equal(q.max, 9);
+  assert.equal(q.quantity, 4);
+  assert.deepEqual(q.cost, { meat: 3240, drone: 400, larva: 4 });
+  const next = buy(c, "queen", "half");
+  assert.equal(next.stock.drone, 500);
+  assert.equal(next.stock.queen, 4);
+  assert.equal(next.log[0].quantity, 4);
+  assert.equal(quote(next, "queen", "half").quantity, 2);
+  assert.equal(quote(next, "drone", "half").quantity, 8);
+});
+test("50% hatches the last affordable unit and stops at zero", () => {
+  const c = start(0);
+  c.stock.meat = 10;
+  const next = buy(c, "drone", "half");
+  assert.equal(next.stock.drone, 1);
+  const empty = quote(next, "drone", "half");
+  assert.equal(empty.quantity, 1);
+  assert.equal(empty.canBuy, false);
+  assert.throws(() => buy(next, "drone", "half"), /Insufficient resources/);
+});
+test("50% charges only for a reachable gain at large populations", () => {
+  const c = start(0);
+  Object.assign(c.stock, { drone: 1e17, meat: 1e5, larva: 1008 });
+  // The stored population increases in steps of 16. Half of 1008 rounds down to 496.
+  const next = buy(c, "drone", "half");
+  assert.equal(next.stock.drone - c.stock.drone, 496);
+  assert.equal(next.stock.larva, 512);
+  c.stock.larva = 16;
+  assert.equal(quote(c, "drone", "half").canBuy, false);
+});
 test("an empty max order previews one unit but cannot spend a revision", () => {
   const c = start(0);
   const queen = quote(c, "queen", "max");
