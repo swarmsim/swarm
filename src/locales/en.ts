@@ -238,7 +238,7 @@ export const en = {
   "ability.overdriveEffect": "+{percent}% energy for {seconds}s",
   "ability.frenzyEffect": "+{percent}% worker and scout output for {seconds}s",
   "ability.exchange":
-    "Spend {percent}% ({amount} {resource}) for +{energy} energy",
+    "Spend {percent}% ({amount} {resource})\nfor +{energy} energy",
   "ability.ready": "Ready · {n} min cooldown",
   "ability.locked": "Unlocks at ascension {n}",
   "ability.active": "Active · {time}",

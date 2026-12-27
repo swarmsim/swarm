@@ -96,7 +96,9 @@ function PowerButton({ c, act, busy, id }: Controls & { id: Power }) {
         <Icon size={17} />
         {label}
       </span>
-      <span id={`info-${id}`}>{effect(c, id)}</span>
+      <span className="powerEffect" id={`info-${id}`}>
+        {effect(c, id)}
+      </span>
       <span className="powerStatus" id={`state-${id}`}>
         {status(c, id, active, left)}
       </span>

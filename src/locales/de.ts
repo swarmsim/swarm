@@ -242,7 +242,7 @@ export const de: Record<Key, string> = {
   "ability.frenzyEffect":
     "+{percent} % Arbeiter- und Kundschafterproduktion für {seconds} s",
   "ability.exchange":
-    "{percent} % ({amount} {resource}) gegen +{energy} Energie",
+    "{percent} % ({amount} {resource})\ngegen +{energy} Energie",
   "ability.ready": "Bereit · {n} Min. Abklingzeit",
   "ability.locked": "Ab Aufstieg {n}",
   "ability.active": "Aktiv · {time}",
