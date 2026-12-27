@@ -3,11 +3,19 @@ import type { Colony } from "./model.ts";
 export const maxAscensions = 100;
 export const ascensionBonus = (level: number) => 2 ** level;
 
-// Match the Nexus bonus so the wait depends on how many the player builds.
-// Only historical log replay uses the original fixed price.
+const baseCost = 1000;
+export const ascensionStepPercent = 5;
+// Add a fixed share of the first wait before scaling by Nexus output.
+// Keeping this step in whole energy avoids rounding at exact unlock times.
+const step = (baseCost * ascensionStepPercent) / 100;
+
 export function evolution(c: Colony, rules: "current" | "legacy" = "current") {
   const multiplier = ascensionBonus(c.ascensions);
-  const cost = 1000 * (rules === "legacy" ? 1 : multiplier);
+  // Replay historical logs at the original fixed price.
+  const cost =
+    rules === "legacy"
+      ? baseCost
+      : (baseCost + step * c.ascensions) * multiplier;
   const complete = c.ascensions >= maxAscensions;
   return {
     multiplier,

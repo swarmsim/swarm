@@ -128,7 +128,7 @@ test("ranked ascensions require the full server-calculated energy each run", asy
       });
       assert.equal(result.status, 200);
       version++;
-      now += id === "nexus" ? 5_000_000 : 300_000;
+      now += id === "nexus" ? 9_999_999 : 300_000;
     }
     const early = await action({
       type: "ascend",
@@ -136,7 +136,12 @@ test("ranked ascensions require the full server-calculated energy each run", asy
       ascensions: 0,
     });
     assert.equal(early.status, 400);
-    now += 5_000_000;
+    now++;
+    if (run === 2) {
+      // The old doubled target is now 100 energy short.
+      assert.equal((await action({ type: "ascend" })).status, 400);
+      now += 500_000;
+    }
     const result = await action({ type: "ascend" });
     assert.equal(result.status, 200);
     const player = await result.json();

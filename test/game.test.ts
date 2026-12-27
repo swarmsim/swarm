@@ -104,23 +104,23 @@ test("structures, scouts and ascension multiply output, including offline", () =
   assert.ok(Math.abs(c.stock.territory - 1.4) < 1e-8);
   assert.equal(c.harvest, 12);
   assert.equal(c.stock.meat, 47);
-  c.stock.energy = 2000;
+  c.stock.energy = 2100;
   const reset = ascend(c);
   assert.equal(reset.harvest, 12);
   assert.equal(reset.log[0].quantity, 1);
   assert.equal(reset.log[1].id, "start");
 });
-test("each ascension doubles the energy target and Nexus output through level 100", () => {
+test("five Nexuses take 100 seconds longer per ascension through level 100", () => {
   let colony = start(0);
   for (let level = 0; level < 100; level++) {
     colony.stock.nexus = 5;
-    const end = colony.at + 2_000_000;
+    const end = colony.at + 2_000_000 + level * 100_000;
     assert.throws(
       () => ascend(advance(colony, end - 1)),
       /Ascension unavailable/,
     );
     const ready = advance(colony, end);
-    assert.equal(ready.stock.energy, 1000 * 2 ** level);
+    assert.equal(ready.stock.energy, (1000 + 50 * level) * 2 ** level);
     colony = ascend(ready);
     assert.equal(colony.ascensions, level + 1);
     assert.equal(colony.stock.energy, 0);
@@ -134,11 +134,11 @@ test("a save between Nexus ticks cannot delay the exact ascension time", () => {
     c.ascensions = level;
     c.stock.nexus = 1;
     const saved = advance(c, 120);
-    const end = 10_000_000;
+    const end = 10_000_000 + 500_000 * level;
     const early = advance(saved, end - 1);
     assert.throws(() => ascend(early), /Ascension unavailable/);
     const ready = advance(saved, end);
-    assert.equal(ready.stock.energy, 1000 * 2 ** level);
+    assert.equal(ready.stock.energy, (1000 + 50 * level) * 2 ** level);
     assert.equal(advance(early, end).stock.energy, ready.stock.energy);
     assert.equal(ascend(ready).ascensions, level + 1);
   }
@@ -266,7 +266,7 @@ test("personal records count purchased and generated units and persist through a
   assert.equal(second.records?.hatched, 141);
   assert.equal(second.records?.highest, 2);
   const faster = advance(second, 626000);
-  faster.stock.energy = 2000;
+  faster.stock.energy = 2100;
   assert.equal(ascend(faster).records?.fastest, 5000);
 });
 
@@ -294,7 +294,7 @@ test("a same-tick ascension record is preserved across subsequent runs", () => {
   const c = start(0);
   c.stock.energy = 1000;
   const next = advance(ascend(c), 1000);
-  next.stock.energy = 2000;
+  next.stock.energy = 2100;
   assert.equal(ascend(next).records?.fastest, 0);
 });
 
