@@ -174,6 +174,7 @@ export const en = {
   "workshop.awayHint": "Your swarm keeps producing while you’re away.",
   "workshop.levelHint":
     "Each level costs four times as much as the last. Maximum level 100.",
+  "wait.firstDrones": "Select ×1 or Max to hatch your first drones.",
   "wait.tooSmall": "Batch too small for this population",
   "wait.ready": "Ready in ~{time}",
   "wait.noIncome": "No {unit} income yet",
@@ -185,7 +186,8 @@ export const en = {
   "time.year": "over a year",
 
   "goals.title": "Colony goals",
-  "goals.done": "All colony goals complete. Explore ascension in Evolution.",
+  "goals.done": "All colony goals complete.",
+  "goals.evolve": "Explore ascension in Evolution.",
   "goals.next": "Next goal",
   "goal.drone": "Grow your swarm",
   "goal.queen": "Automate drone growth",

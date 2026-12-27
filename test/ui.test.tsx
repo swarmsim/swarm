@@ -1347,3 +1347,44 @@ it("awards the medal only to the colony whose raw harvest reached the threshold"
     ),
   ).toBeTruthy();
 });
+
+it("explains how to restart biomass production without changing a saved bulk order", () => {
+  const c = start(0);
+  c.stock.energy = 1000;
+  const next = ascend(c);
+  localStorage.setItem("hatchQuantity", "100");
+  const view = render(<Workshop c={next} act={vi.fn()} busy={false} />);
+  const hint = "Select ×1 or Max to hatch your first drones.";
+  expect(screen.getByText(hint)).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "×100", pressed: true }),
+  ).toBeTruthy();
+  press("×1");
+  expect(screen.queryByText(hint)).toBeNull();
+  press("×10");
+  expect(screen.getByText(hint)).toBeTruthy();
+  view.rerender(
+    <Workshop c={buy(next, "drone", 1)} act={vi.fn()} busy={false} />,
+  );
+  expect(screen.queryByText(hint)).toBeNull();
+});
+it("stops recommending ascension once the last bonus is earned", () => {
+  const c = start(0);
+  Object.assign(c.stock, {
+    nest: 1,
+    swarmling: 1,
+    hatchery: 1,
+    metabolism: 1,
+    nexus: 1,
+    expansion: 1,
+    synapse: 1,
+  });
+  c.ascensions = 99;
+  const view = render(<Workshop c={c} act={vi.fn()} busy={false} />);
+  expect(screen.getByText(/Explore ascension/)).toBeTruthy();
+  view.rerender(
+    <Workshop c={{ ...c, ascensions: 100 }} act={vi.fn()} busy={false} />,
+  );
+  expect(screen.getByText("All colony goals complete.")).toBeTruthy();
+  expect(screen.queryByText(/Explore ascension/)).toBeNull();
+});

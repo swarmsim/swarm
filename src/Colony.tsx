@@ -34,6 +34,7 @@ import {
   production,
   quote,
 } from "../game/model.ts";
+import { evolution } from "../game/evolution.ts";
 import { format, short } from "../game/rank.ts";
 import type { Action } from "../game/protocol.ts";
 import { Emblem, worldName } from "./Rewards.tsx";
@@ -251,7 +252,9 @@ function UnitRow({
         </p>
         {tip}
       </div>
-      {!maxed && <Cost cost={cost} c={c} wait={!canBuy} tooSmall={tooSmall} />}
+      {!maxed && (
+        <Cost id={id} cost={cost} c={c} wait={!canBuy} tooSmall={tooSmall} />
+      )}
       <button
         className={"primary" + (guided && canBuy && !busy ? " guided" : "")}
         disabled={!canBuy || busy}
@@ -315,7 +318,12 @@ function Goals({ c, focus }: { c: Colony; focus: (item: Item) => void }) {
           {goals.length - left.length} / {goals.length}
         </span>
       </h2>
-      {!left.length && <p>{t("goals.done")}</p>}
+      {!left.length && (
+        <p>
+          {t("goals.done")}
+          {!evolution(c).complete && " " + t("goals.evolve")}
+        </p>
+      )}
       {left.slice(0, 3).map(([id, target]) => {
         const item = catalog.find((x) => x.id === id)!;
         return (
@@ -667,11 +675,15 @@ export function duration(seconds: number) {
     return t("time.d", { n: Math.round(seconds / 86400) });
   return t("time.year");
 }
-function Wait({ c, cost }: { c: Colony; cost: Colony["stock"] }) {
+type Price = { id: string; c: Colony; cost: Colony["stock"] };
+function Wait({ id, c, cost }: Price) {
   const { seconds, missing, amount = 0 } = eta(c, cost);
-  // Biomass income starts with the first drone, so saying it is missing
-  // only adds noise to a new colony.
-  if (missing === "meat") return null;
+  // A saved bulk order can exceed the starting biomass. Waiting cannot
+  // unlock it until the player hatches a smaller batch of drones.
+  if (missing === "meat")
+    return id === "drone" ? (
+      <span className="eta">{t("wait.firstDrones")}</span>
+    ) : null;
   return (
     <span className="eta">
       <Clock3 />
@@ -687,13 +699,12 @@ function Wait({ c, cost }: { c: Colony; cost: Colony["stock"] }) {
   );
 }
 function Cost({
+  id,
   cost,
   c,
   wait,
   tooSmall,
-}: {
-  cost: Colony["stock"];
-  c: Colony;
+}: Price & {
   wait: boolean;
   tooSmall: boolean;
 }) {
@@ -708,7 +719,7 @@ function Cost({
       {tooSmall ? (
         <span className="eta">{t("wait.tooSmall")}</span>
       ) : (
-        wait && <Wait c={c} cost={cost} />
+        wait && <Wait id={id} c={c} cost={cost} />
       )}
     </div>
   );

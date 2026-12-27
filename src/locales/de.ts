@@ -176,6 +176,7 @@ export const de: Record<Key, string> = {
   "workshop.awayHint": "Dein Schwarm produziert weiter, während du weg bist.",
   "workshop.levelHint":
     "Jede Stufe kostet viermal so viel wie die vorige. Höchststufe 100.",
+  "wait.firstDrones": "Wähle ×1 oder Max für deine ersten Drohnen.",
   "wait.tooSmall": "Menge für diesen Bestand zu klein",
   "wait.ready": "Bereit in ~{time}",
   "wait.noIncome": "Noch keine {unit}-Produktion",
@@ -187,8 +188,8 @@ export const de: Record<Key, string> = {
   "time.year": "über ein Jahr",
 
   "goals.title": "Kolonieziele",
-  "goals.done":
-    "Alle Kolonieziele erreicht. Entdecke den Aufstieg unter Evolution.",
+  "goals.done": "Alle Kolonieziele erreicht.",
+  "goals.evolve": "Entdecke den Aufstieg unter Evolution.",
   "goals.next": "Nächstes Ziel",
   "goal.drone": "Lass deinen Schwarm wachsen",
   "goal.queen": "Drohnenzucht automatisieren",
