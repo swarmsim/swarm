@@ -1,3 +1,5 @@
+import { Abilities, SkillTree } from "./Abilities.tsx";
+import { structureFactor } from "../game/abilities.ts";
 import { nexus } from "../game/catalog.ts";
 import { readPreference, savePreference } from "./preferences.ts";
 import { useEffect, useState } from "react";
@@ -30,12 +32,13 @@ import { useGuide, type Guide } from "./guide.ts";
 import {
   Overview,
   Workshop,
+  eta,
   Resources,
   useHatchQuantity,
   type Controls,
 } from "./Colony.tsx";
 import { ascensionBonus, evolution } from "../game/evolution.ts";
-import { production, type Colony } from "../game/model.ts";
+import { type Colony } from "../game/model.ts";
 import type { Standing, Action, Player } from "../game/protocol.ts";
 import { size, format, formatGap } from "../game/rank.ts";
 import { ProjectStatus, Projects, UnlockNotice } from "./Projects.tsx";
@@ -92,7 +95,7 @@ const loadingLabel = solo ? "solo.loading" : "loading.connecting";
 const privacyLabel = solo ? "solo.privacy" : "settings.privacy";
 function EnergyProgress({ c, cost }: { c: Colony; cost: number }) {
   const { energy } = c.stock;
-  const rate = production(c).energy;
+  const { seconds } = eta(c, { energy: cost });
   const remaining = cost - energy;
   const have = format(energy, 2),
     need = format(cost);
@@ -110,10 +113,8 @@ function EnergyProgress({ c, cost }: { c: Colony; cost: number }) {
         max={cost}
       />
       <p>{label}</p>
-      {remaining > 0 && rate > 0 && (
-        <p>
-          {t("evolution.wait", { time: countdown((remaining * 1000) / rate) })}
-        </p>
+      {remaining > 0 && seconds !== undefined && (
+        <p>{t("evolution.wait", { time: countdown(seconds * 1000) })}</p>
       )}
     </>
   );
@@ -121,6 +122,7 @@ function EnergyProgress({ c, cost }: { c: Colony; cost: number }) {
 function Evolution({ c, act, busy }: Controls) {
   const [confirm, set] = useState(false);
   const { multiplier, cost, complete, ready } = evolution(c);
+  const price = structureFactor(c);
   return (
     <div className="evolution">
       <h1>{t("page.Evolution")}</h1>
@@ -157,15 +159,17 @@ function Evolution({ c, act, busy }: Controls) {
           )}
         </div>
       </section>
-      {!complete && (
+      <Abilities {...{ c, act, busy }} />
+      <SkillTree {...{ c, act, busy }} />
+      {!complete && !c.stock.nexus && (
         <section className="panel">
           <Art id="nexus" />
           <div>
             <h2>{t("evolution.energyTitle")}</h2>
             <p>
               {t("evolution.energyBody", {
-                meat: format(nexus.cost.meat),
-                territory: format(nexus.cost.territory),
+                meat: format(nexus.cost.meat * price, 2),
+                territory: format(nexus.cost.territory * price, 2),
               })}
             </p>
           </div>
@@ -323,6 +327,7 @@ function Content({
             rank={rank}
             showBoard={() => go("Leaderboard")}
           />
+          <Abilities {...controls} openTree={() => go("Evolution")} />
           <ProjectStatus c={c} open={() => go("Projects")} />
           <Workshop
             {...controls}

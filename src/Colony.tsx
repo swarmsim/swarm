@@ -1,3 +1,4 @@
+import { activeMs, timedFactor } from "../game/abilities.ts";
 import { useEffect, useRef, useState } from "react";
 import {
   Orbit,
@@ -665,6 +666,17 @@ function forecast(c: Colony, key: string, target: number) {
   }
   return hi;
 }
+// Constant-rate purchases can span the end of a temporary boost.
+// Growing worker chains are handled by forecast using the full simulation.
+function waitForStock(c: Colony, key: string, missing: number, rate: number) {
+  const fast = missing / rate;
+  if (!c.cooldowns || key === "larva") return fast;
+  const id = key === "energy" ? "overdrive" : "frenzy";
+  const remaining = activeMs(c, id) / 1000;
+  return remaining > 0 && fast > remaining
+    ? remaining + (fast - remaining) * timedFactor(c, id)
+    : fast;
+}
 export function eta(c: Colony, cost: Colony["stock"]) {
   const rates = production(c);
   let seconds = 0;
@@ -672,7 +684,8 @@ export function eta(c: Colony, cost: Colony["stock"]) {
     const missing = n - c.stock[key];
     if (missing <= 0) continue;
     if (growing(c, key)) seconds = Math.max(seconds, forecast(c, key, n));
-    else if (rates[key] > 0) seconds = Math.max(seconds, missing / rates[key]);
+    else if (rates[key] > 0)
+      seconds = Math.max(seconds, waitForStock(c, key, missing, rates[key]));
     else return { missing: key, amount: missing };
   }
   return { seconds };

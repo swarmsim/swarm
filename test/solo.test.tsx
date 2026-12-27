@@ -601,20 +601,20 @@ it("shows the last fraction of energy and time before an ascension", async () =>
   press("Evolution");
   expect(screen.getByText("Ready in 00:00:05")).toBeTruthy();
   c.ascensions = 10;
-  c.stock.energy = 2_411_520 - 0.001;
+  c.stock.energy = 2_892_800 - 0.001;
   localStorage.setItem(
     saveKey,
     JSON.stringify({ name: "Vega", version: 2, id: "near", colony: c }),
   );
   fireEvent(window, new StorageEvent("storage", { key: saveKey }));
   await screen.findByText("Ready in 00:00:01");
-  expect(screen.getByText("<0.01 energy left to reach 2.41M")).toBeTruthy();
+  expect(screen.getByText("<0.01 energy left to reach 2.89M")).toBeTruthy();
 });
 
 it("replaces ascension instructions with a final multiplier at level 100", async () => {
   const c = start(Date.now());
   c.ascensions = 99;
-  c.stock.energy = 7240 * 2 ** 99;
+  c.stock.energy = 7200 * 2 ** 99;
   localStorage.setItem(
     saveKey,
     JSON.stringify({ name: "Vega", version: 1, id: "end", colony: c }),
@@ -807,4 +807,77 @@ it("keeps every offline unlock visible until acknowledged and remembers dismissa
   expect(screen.queryByRole("status")).toBeNull();
   press("Projects");
   expect(screen.getByRole("button", { name: "Use Amber Spire" })).toBeTruthy();
+});
+
+it("spends banked evolution points, previews a trade and preserves cooldowns on reload", async () => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(0);
+  const c = start(0);
+  c.ascensions = 10;
+  Object.assign(c.stock, { nexus: 4, meat: 4000, territory: 10 });
+  localStorage.setItem(
+    saveKey,
+    JSON.stringify({ name: "Vega", version: 1, id: "evolve", colony: c }),
+  );
+  const view = render(<App />);
+  await screen.findByText("Vesper Prime");
+  press("Evolution");
+  expect(screen.getByText("10 points available")).toBeTruthy();
+  press("Maximize Growth");
+  await screen.findByText("0 points available");
+  expect(
+    screen
+      .getByRole("button", { name: "Improve Brood" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+  press("Refund points");
+  press("Confirm refund");
+  await screen.findByText("10 points available");
+  press("Improve Attunement");
+  await screen.findByText("9 points available");
+  press("Nexus Overdrive");
+  await screen.findByText("Active · 00:01:00");
+  press("Biomass Conversion");
+  await waitFor(() =>
+    expect(JSON.parse(localStorage.getItem(saveKey)!).colony.stock.meat).toBe(
+      3000,
+    ),
+  );
+  view.unmount();
+  clock.mockReturnValue(61000);
+  render(<App />);
+  await screen.findByText("Vesper Prime");
+  expect(
+    screen
+      .getByRole("button", { name: "Nexus Overdrive" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+  expect(screen.getByText("Cooldown · 00:03:59")).toBeTruthy();
+  press("Evolution");
+  expect(screen.getByText("9 points available")).toBeTruthy();
+  expect(
+    screen
+      .getByRole("button", { name: "Refund points" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+});
+it("accounts for Overdrive expiring before reaching the energy target", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(0);
+  const c = start(0);
+  c.ascensions = 1;
+  c.stock.nexus = 4;
+  localStorage.setItem(
+    saveKey,
+    JSON.stringify({ name: "Vega", version: 1, id: "boost", colony: c }),
+  );
+  render(<App />);
+  await screen.findByText("Vesper Prime");
+  press("Nexus Overdrive");
+  await screen.findByText("Active · 00:00:15");
+  press("Evolution");
+  expect(screen.getByText("Ready in 00:26:35")).toBeTruthy();
+  expect(
+    screen
+      .getByRole("button", { name: "Biomass Conversion" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
 });

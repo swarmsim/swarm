@@ -1,0 +1,264 @@
+.powers,
+.skills {
+  margin-top: 20px;
+  margin-bottom: 22px;
+}
+.traitHeading,
+.skillLine,
+.skillButtons,
+.powerName,
+.traitHeading h2,
+.branches h3,
+.skillButtons span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.traitHeading,
+.skillLine {
+  justify-content: space-between;
+}
+.traitHeading {
+  margin-bottom: 13px;
+  flex-wrap: wrap;
+}
+.traitHeading h2,
+.evolution .traitHeading h2 {
+  font: 600 19px var(--display);
+  letter-spacing: -0.4px;
+}
+.traitHeading svg,
+.treeLink,
+.bank {
+  color: var(--mint);
+}
+.treeLink {
+  font-size: 13px;
+  padding: 6px;
+  border-radius: 6px;
+}
+.treeLink:disabled,
+.treeLink:disabled svg {
+  color: var(--mute);
+}
+.powerGrid,
+.branches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.power,
+.branches article {
+  --tint: #ffbc5a;
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--tint) 7%, transparent),
+      transparent 82%
+    ),
+    var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.power.conversion,
+.branches .metabolism {
+  --tint: #83e1ac;
+}
+.power.harvest,
+.branches .expansion {
+  --tint: #c3a5ff;
+}
+.power.frenzy {
+  --tint: #ff90a8;
+}
+.power {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  justify-content: stretch;
+  gap: 9px;
+  padding: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+.power:not(:disabled):hover,
+.power.running {
+  border-color: var(--tint);
+}
+.powerName {
+  font: 600 16px var(--display);
+  color: var(--text);
+  line-height: 1.25;
+}
+.powerName svg,
+.power:not(:disabled) .powerStatus,
+.power.running .powerStatus,
+.branches h3,
+.learned .skillLine span {
+  color: var(--tint);
+}
+.powerStatus {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.charging {
+  position: absolute;
+  height: 3px;
+  bottom: 0;
+  left: 0;
+  background: var(--tint);
+}
+.evolution .powerHint {
+  font-size: 14px;
+  color: var(--mute);
+  line-height: 1.6;
+  margin: 12px 0 0;
+  max-width: 92ch;
+}
+.skills {
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+}
+.bank {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.branches {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 16px;
+}
+.branches article {
+  padding: 18px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.branches h3 {
+  font: 600 18px var(--display);
+  margin-bottom: 18px;
+}
+.branches ol {
+  padding: 0 0 0 7px;
+  list-style: none;
+  margin: 0;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+}
+.branches li {
+  position: relative;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.branches li:not(:last-child) {
+  border-left: 1px solid var(--border);
+  padding-bottom: 22px;
+}
+.branches li.learned:not(:last-child) {
+  border-color: var(--tint);
+}
+.branches li:before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 3px;
+  border: 2px solid #536070;
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border-radius: 50%;
+}
+.branches li.learned:before {
+  background: var(--tint);
+  border-color: var(--tint);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tint) 42%, transparent);
+}
+.skillLine b {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.skillLine span,
+.skillDetail,
+.skillButtons span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.skillButtons {
+  margin-top: auto;
+  padding-top: 4px;
+  flex-wrap: wrap;
+  min-height: 38px;
+}
+.skillButtons button {
+  border: 1px solid #384555;
+  border-radius: 8px;
+  color: var(--tint);
+  padding: 8px 13px;
+  font-size: 13px;
+  gap: 4px;
+}
+.skillButtons button:disabled {
+  color: var(--mute);
+}
+.skillButtons button:hover:not(:disabled) {
+  border-color: var(--tint);
+}
+@media (max-width: 1000px) {
+  .powerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .branches {
+    grid-template-columns: 1fr;
+  }
+  .branches ol {
+    grid-template-rows: auto;
+  }
+  .power {
+    padding: 13px;
+  }
+  .powerName {
+    font-size: 15px;
+  }
+}
+@media (max-width: 520px) {
+  .powerGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .power {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 5px 8px;
+  }
+  .powerStatus {
+    grid-area: 1/2;
+    max-width: 125px;
+    text-align: right;
+  }
+  .power > span:nth-child(2) {
+    grid-column: 1/-1;
+  }
+  .powerName svg {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 380px) {
+  .power {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+  .powerStatus {
+    grid-area: auto;
+    max-width: none;
+    text-align: left;
+  }
+}
