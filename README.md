@@ -73,7 +73,7 @@ The start command builds the frontend and serves it with the API on [127.0.0.1:2
 
 ## Start a swarm
 
-1. Hatch drones. Each costs 10 biomass and one larva. Select Max to spend all available resources on the chosen unit.
+1. Hatch drones. Each costs 10 biomass and one larva. Choose ×1, ×10, 50% or Max. Max hatches as many of the selected unit as you can afford. 50% hatches half that number, rounded down, with a minimum of one if affordable. Each purchase recalculates the quantity.
 2. Grow to 100 drones and save 810 biomass and one larva for a queen. The queen consumes those drones and produces two new drones per second. Higher tiers appear as their predecessors grow.
 3. Hatch swarmlings for territory. Structures increase larva production and generate energy. Upgrades multiply output. Open Evolution to see how much energy you need to ascend.
 4. Open Settings to set your public name, language, sound, animations and beginner hints. Short hints teach the basics during play and stop once you have learned them. The game also works with reduced motion and without WebGL.

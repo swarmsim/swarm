@@ -216,7 +216,8 @@ export const de: Record<Key, string> = {
   "log.ascend": "Kolonie aufgestiegen",
 
   "guide.drone": "Drohnen ernten Biomasse.",
-  "guide.bulk": "Mit ×10 oder Max mehr brüten.",
+  "guide.bulk":
+    "Mit ×10, 50% oder Max mehr brüten. 50% ist die Hälfte von Max.",
   "guide.hatchery": "Brutstätten liefern mehr Larven.",
   "guide.queen": "Königinnen züchten Drohnen.",
   "guide.swarmling": "Schwärmlinge erobern Territorium.",

@@ -214,7 +214,7 @@ export const en = {
   "log.ascend": "Colony ascended",
 
   "guide.drone": "Drones gather biomass.",
-  "guide.bulk": "Hatch in bulk with ×10 or Max.",
+  "guide.bulk": "Hatch in bulk with ×10, 50% or Max. 50% hatches half of Max.",
   "guide.hatchery": "Hatcheries grow more larvae.",
   "guide.queen": "Queens hatch drones for you.",
   "guide.swarmling": "Swarmlings claim territory.",

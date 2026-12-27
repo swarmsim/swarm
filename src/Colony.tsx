@@ -467,7 +467,7 @@ function GroupTabs({
     </div>
   );
 }
-const batchSizes = [1, 10, 100, "max"] as const;
+const batchSizes = [1, 10, "half", "max"] as const;
 type BatchSize = (typeof batchSizes)[number];
 
 export function useHatchQuantity() {
@@ -501,7 +501,7 @@ function Batch({
             if (n !== 1) guide?.complete("bulk");
           }}
         >
-          {n === "max" ? t("unit.max") : "×" + n}
+          {n === "max" ? t("unit.max") : n === "half" ? "50%" : "×" + n}
         </button>
       ))}
     </div>

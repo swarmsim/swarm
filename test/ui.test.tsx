@@ -127,6 +127,15 @@ it("previews batch costs, upgrades and structures", () => {
   expect(screen.getByText("Needs 90 more drones")).toBeTruthy();
   expect(screen.getByText("Ready in ~9h")).toBeTruthy();
   expect(screen.getByText("Next goal")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "×100" })).toBeNull();
+  press("50%");
+  expect(screen.getByText("50 Biomass")).toBeTruthy();
+  press("Hatch 5 Drones");
+  expect(action).toHaveBeenCalledWith({
+    type: "buy",
+    id: "drone",
+    order: "half",
+  });
   press("×10");
   press("Hatch 10 Drones");
   expect(action).toHaveBeenCalledWith({ type: "buy", id: "drone", order: 10 });
@@ -254,16 +263,16 @@ it("keeps the hatch quantity across page changes even when storage is full", asy
 });
 it("restores only supported hatch quantities and remembers switching back to ×1", async () => {
   serveColony(start(0));
-  localStorage.setItem("hatchQuantity", "50");
+  localStorage.setItem("hatchQuantity", "100");
   async function openWithQuantity(name: string) {
     const view = render(<App />);
     await screen.findByRole("button", { name, pressed: true });
     return view;
   }
   const first = await openWithQuantity("×1");
-  press("×100");
+  press("50%");
   first.unmount();
-  const second = await openWithQuantity("×100");
+  const second = await openWithQuantity("50%");
   press("×1");
   second.unmount();
   await openWithQuantity("×1");
@@ -571,12 +580,12 @@ it("takes the nest goal to its cost even before the first queen", () => {
     expansion: 1,
   });
   render(<Workshop c={c} act={vi.fn()} busy={false} />);
-  press("×100");
+  press("50%");
   press("Structures");
   fireEvent.click(screen.getByText("Hatch a nest"));
   expect(screen.queryByRole("heading", { name: "Nest 0" })).toBeTruthy();
   expect(
-    screen.getByRole("button", { name: "×100", pressed: true }),
+    screen.getByRole("button", { name: "50%", pressed: true }),
   ).toBeTruthy();
 });
 it("respects disabled animations when scrolling to a goal", async () => {
@@ -1352,12 +1361,12 @@ it("explains how to restart biomass production without changing a saved bulk ord
   const c = start(0);
   c.stock.energy = 1000;
   const next = ascend(c);
-  localStorage.setItem("hatchQuantity", "100");
+  localStorage.setItem("hatchQuantity", "10");
   const view = render(<Workshop c={next} act={vi.fn()} busy={false} />);
   const hint = "Select ×1 or Max to hatch your first drones.";
   expect(screen.getByText(hint)).toBeTruthy();
   expect(
-    screen.getByRole("button", { name: "×100", pressed: true }),
+    screen.getByRole("button", { name: "×10", pressed: true }),
   ).toBeTruthy();
   press("×1");
   expect(screen.queryByText(hint)).toBeNull();
