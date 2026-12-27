@@ -924,3 +924,62 @@ test("ranked Nexus income switches at deployment even across restarts", (t) => {
   now += 10000;
   assert.equal(advance(colonyReader(db)(state), now).stock.energy, 75);
 });
+
+test("ranked abilities use server time, private builds and the saved version", async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const dir = mkdtempSync(join(tmpdir(), "abilities-")),
+    file = join(dir, "test.sqlite");
+  let api = await serve(file);
+  t.after(() => {
+    api.close();
+    rmSync(dir, { recursive: true });
+  });
+  const { player, cookie } = await joinGame(api.request);
+  const action = (body: object, version = 0) =>
+    api.request("action", cookie, { ...body, version });
+  const rush = { type: "ability", id: "frenzy", at: now + 1e8 };
+  assert.equal((await action(rush)).status, 400);
+  api.close();
+  player.colony.ascensions = 10;
+  Object.assign(player.colony.stock, { drone: 2, nexus: 4, meat: 4000 });
+  const db = new DatabaseSync(file);
+  db.prepare("UPDATE players SET state=?").run(JSON.stringify(player.colony));
+  db.close();
+  api = await serve(file);
+  const growth = { type: "skill", id: "growth", order: "max", points: 5000 };
+  const built = await (await action(growth)).json();
+  assert.equal(built.colony.skills.growth, 10);
+  assert.equal((await action(growth, 1)).status, 400);
+  assert.equal((await action(rush, 1)).status, 200);
+  assert.equal((await action(rush, 1)).status, 409);
+  assert.equal((await action(rush, 2)).status, 400);
+  const trade = await (
+    await action(
+      { type: "ability", id: "conversion", cost: 0, energy: 1e90 },
+      2,
+    )
+  ).json();
+  assert.equal(trade.colony.stock.meat, 3000);
+  assert.equal(trade.colony.stock.energy, 12288);
+  const board = await (await api.request("board", cookie)).json();
+  assert.equal(board.you.rate, 8192);
+  const detail = await (
+    await api.request("player/" + player.id, cookie)
+  ).json();
+  assert.equal(detail.rate, 8192);
+  for (const visible of [detail, board.you]) {
+    assert.ok(!("skills" in visible));
+    assert.ok(!("cooldowns" in visible));
+  }
+  api.close();
+  now += 120000;
+  api = await serve(file);
+  const restored = await (await api.request("session", cookie)).json();
+  assert.equal(restored.colony.cooldowns.frenzy, 360000);
+  assert.equal(restored.colony.harvest, 4096 * 210);
+  assert.equal(
+    (await (await api.request("board", cookie)).json()).you.rate,
+    4096,
+  );
+});

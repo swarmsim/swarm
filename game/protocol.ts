@@ -1,3 +1,4 @@
+import type { EvolutionAction } from "./abilities.ts";
 import type { ProjectAction } from "./projects.ts";
 import type { Colony, Order } from "./model.ts";
 import type { Metric } from "./rank.ts";
@@ -34,6 +35,7 @@ export type BoardPage = {
   rows: BoardRow[];
 };
 export type Action =
+  | EvolutionAction
   | ProjectAction
   | { type: "buy"; id: string; order: Order }
   | { type: "ascend" }

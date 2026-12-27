@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { command } from "../game/projects.ts";
+import { command } from "../game/orders.ts";
 import { devices, hash } from "./devices.ts";
 import { DatabaseSync } from "node:sqlite";
 import express, {
@@ -53,6 +53,8 @@ function standing({
     harvest,
     stock,
     projects,
+    skills: colony.skills,
+    cooldowns: colony.cooldowns,
     title,
     emblem: emblem || undefined,
     world,
@@ -176,7 +178,8 @@ export function openServer(file: string, options: Options = {}) {
       name: s.name,
       colony: c,
     });
-    res.json(stats(visible));
+    const { skills, cooldowns, ...detail } = stats(visible);
+    res.json(detail);
   });
   app.post("/api/action", (req, res) => {
     const player: Player = res.locals.player;

@@ -10,7 +10,9 @@ import {
   type Colony,
   type LogEntry,
 } from "./model.ts";
-import { command, validRewards } from "./projects.ts";
+import { command } from "./orders.ts";
+import { validEvolution } from "./abilities.ts";
+import { validRewards } from "./projects.ts";
 import { workers } from "./catalog.ts";
 import { restoreRecords } from "./legacy.ts";
 import { withRecords, type Records } from "./records.ts";
@@ -84,7 +86,7 @@ function validColony(c: Colony) {
   );
 }
 function readColony(c: Colony) {
-  if (!validColony(c)) throw Error("corrupt");
+  if (!validColony(c) || !validEvolution(c)) throw Error("corrupt");
   const restored = restoreRecords(c);
   if (!validRewards(restored)) throw Error("corrupt");
   return restored;

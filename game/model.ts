@@ -1,3 +1,13 @@
+import {
+  activeMs,
+  baseEnergy,
+  structureFactor,
+  outputFactor,
+  tick,
+  timedFactor,
+  type Skills,
+  type Cooldowns,
+} from "./abilities.ts";
 import { ascensionBonus, evolution } from "./evolution.ts";
 import {
   catalog,
@@ -38,6 +48,9 @@ export type Colony = {
   harvest: number;
   log: LogEntry[];
   nexusCurve?: true;
+  skills?: Skills;
+  cooldowns?: Cooldowns;
+  refunded?: true;
   records?: Records;
   projects?: Funding;
   title?: Title;
@@ -68,18 +81,18 @@ const boosts: Record<string, string> = {
 };
 function multiplier(c: Colony, key: string) {
   const boost = boosts[key];
-  return ascensionBonus(c.ascensions) * (boost ? 2 ** c.stock[boost] : 1);
+  return (
+    ascensionBonus(c.ascensions) *
+    (boost ? 2 ** c.stock[boost] : 1) *
+    outputFactor(c, key)
+  );
 }
 export function output(c: Colony, item: Item) {
+  if (item === nexus) return nexusRate(c, 1);
   return item.rate * multiplier(c, item.output);
 }
-// Three Nexuses reach half the limiting rate. Normalize to the first
-// Nexus in the catalog so even a small colony gets a useful head start.
-// Keep the numerator in hundredths until the last division. Rounding
-// down a rate like 0.8 would add a second to the displayed countdown.
 function nexusRate(c: Colony, count: number) {
-  const ceiling = output(c, nexus) * 100 * 4;
-  return (ceiling * count) / (100 * (count + 3));
+  return baseEnergy(c, count) * timedFactor(c, "overdrive");
 }
 export function nextNexusGain(c: Colony) {
   const count = c.stock.nexus;
@@ -226,7 +239,19 @@ function credit(
 }
 
 export function advance(c: Colony, now: number) {
-  return simulate(c, now, "current");
+  if (!c.cooldowns || now <= c.at) return simulate(c, now, "current");
+  // At most two boosts can expire. Each interval has constant multipliers.
+  const ends = [activeMs(c, "overdrive"), activeMs(c, "frenzy")].sort(
+    (a, b) => a - b,
+  );
+  let current = c;
+  for (const ms of [...ends, now - c.at]) {
+    const end = Math.min(now, c.at + ms);
+    if (end <= current.at) continue;
+    const cooldowns = tick(current, end - current.at);
+    current = { ...simulate(current, end, "current"), cooldowns };
+  }
+  return current;
 }
 
 export function advanceLegacy(c: Colony, now: number) {
@@ -316,7 +341,9 @@ function imprecise(current: number, quantity: number) {
 export function quote(c: Colony, id: string, order: Order) {
   const item = lookup(id);
   const flat = item.group === "Units";
-  const factor = flat ? 1 : 4 ** c.stock[id];
+  const factorForStructure =
+    item.group === "Structures" ? structureFactor(c) : 1;
+  const factor = flat ? 1 : 4 ** c.stock[id] * factorForStructure;
   const entries = Object.entries(item.cost);
   const available = Math.min(
     ...entries.map(([key, n]) => affordable(c.stock[key], n * factor)),
@@ -365,6 +392,8 @@ export function ascend(
   return withUnlocks(c, {
     ...c,
     ...start(c.at),
+    cooldowns: undefined,
+    refunded: undefined,
     ascensions: c.ascensions + 1,
     harvest: c.harvest,
     records: nextRun(c),

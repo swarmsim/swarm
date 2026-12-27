@@ -1,3 +1,4 @@
+import { outputFactor } from "./abilities.ts";
 import { ascensionBonus } from "./evolution.ts";
 import { workers, scouts, type Stock } from "./catalog.ts";
 import type { Colony } from "./model.ts";
@@ -52,8 +53,13 @@ export function withRecords(c: Colony): Colony {
   };
 }
 
-export function biomassRate(c: Pick<Colony, "stock" | "ascensions">) {
-  return c.stock.drone * ascensionBonus(c.ascensions) * 2 ** c.stock.metabolism;
+export function biomassRate(c: Omit<Colony, "log">) {
+  return (
+    c.stock.drone *
+    ascensionBonus(c.ascensions) *
+    2 ** c.stock.metabolism *
+    outputFactor(c, "meat")
+  );
 }
 
 export function produced(

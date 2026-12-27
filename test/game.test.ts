@@ -143,7 +143,13 @@ test("ascension costs rise faster than the Nexus bonus through all 100 runs", ()
     colony = ascend(ready);
     assert.equal(colony.ascensions, run);
     assert.equal(colony.stock.energy, 0);
-    target += run <= 3 ? 300 : run > 18 && run <= 48 ? 35 : 65;
+    if (run <= 2) target += 300;
+    else if (run === 3) target += 400;
+    else if (run < 10) target += 100;
+    else if (run === 10) target += 225;
+    else if (run <= 18) target += 65;
+    else if (run <= 48) target += 35;
+    else target += 55;
   }
   colony.stock.energy = 1e200;
   assert.throws(() => ascend(colony), /Ascension unavailable/);
@@ -152,8 +158,8 @@ test("split visits retain the first eligible millisecond even at high bonuses", 
   for (const [level, cost] of [
     [0, 1000],
     [1, 1300],
-    [18, 2875],
-    [99, 7240],
+    [18, 3345],
+    [99, 7200],
   ]) {
     for (let n = 1; n <= 100; n++) {
       const c = start(0);

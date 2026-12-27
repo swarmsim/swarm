@@ -4,14 +4,26 @@ export const maxAscensions = 100;
 export const ascensionBonus = (level: number) => 2 ** level;
 
 const baseCost = 1000;
-// The first three resets sharply shorten construction time. Once colonies
-// have many Nexuses, a gentler middle stretch keeps the pace rising.
-// Restore the normal step when late colonies can skip energy upgrades.
+// Each row gives the last reset in a stage and the added base energy
+// per reset. Larger steps coincide with conversions and banked skill points.
+const stages = [
+  [2, 300],
+  [3, 400],
+  [9, 100],
+  [10, 225],
+  [18, 65],
+  [48, 35],
+  [maxAscensions, 55],
+];
 function target(level: number) {
-  const opening = Math.min(level, 3);
-  const middle = Math.min(Math.max(level - 18, 0), 30);
-  const standard = level - opening - middle;
-  return baseCost + opening * 300 + standard * 65 + middle * 35;
+  let cost = baseCost,
+    prior = 0;
+  for (const [end, step] of stages) {
+    cost += (Math.min(end, level) - prior) * step;
+    if (level <= end) break;
+    prior = end;
+  }
+  return cost;
 }
 
 export function evolution(c: Colony, rules: "current" | "legacy" = "current") {
