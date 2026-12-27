@@ -30,6 +30,7 @@ import {
   type Order,
   advance,
   limit,
+  nextNexusGain,
   output,
   production,
   quote,
@@ -215,6 +216,22 @@ function capacity(item: Item, c: Colony) {
     ceiling: t(unit ? "unit.full" : "unit.maxLevel"),
   };
 }
+function unitDescription(c: Colony, item: Item, maxed: boolean) {
+  if (item.id === "nexus") {
+    const rate = maxed ? production(c).energy : nextNexusGain(c);
+    return rich(maxed ? "unit.nexusTotal" : "unit.nexusGain", {
+      rate: <b>{format(Number(rate.toPrecision(12)), rate < 1 ? 5 : 2)}</b>,
+    });
+  }
+  const rate = output(c, item);
+  return (
+    description(item.id) ??
+    rich("unit.produces", {
+      rate: <b>{format(rate, 2)}</b>,
+      unit: noun(item.output, rate),
+    })
+  );
+}
 function UnitRow({
   item,
   c,
@@ -231,7 +248,6 @@ function UnitRow({
 }) {
   const { id, group } = item;
   const { quantity, cost, canBuy, tooSmall } = quote(c, id, order);
-  const rate = output(c, item);
   const { maxed, ceiling } = capacity(item, c);
   return (
     <div className="unit">
@@ -243,13 +259,7 @@ function UnitRow({
           {name(id)}{" "}
           <span key={format(c.stock[id])}>{format(c.stock[id])}</span>
         </h3>
-        <p>
-          {description(id) ??
-            rich("unit.produces", {
-              rate: <b>{format(rate, 2)}</b>,
-              unit: noun(item.output!, rate),
-            })}
-        </p>
+        <p>{unitDescription(c, item, maxed)}</p>
         {tip}
       </div>
       {!maxed && (

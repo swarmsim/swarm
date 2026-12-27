@@ -1,7 +1,7 @@
 import { maxAscensions } from "./evolution.ts";
 import {
   advance,
-  settleProjects,
+  settleRules,
   ascend,
   buy,
   catalog,
@@ -158,14 +158,14 @@ function newSave(
     id: crypto.randomUUID(),
     version: 0,
     name: backup.name,
-    colony: resume(settleProjects(backup.colony, now), now),
+    colony: resume(settleRules(backup.colony, now), now),
   });
 }
 export function openSave(store: Store, now: number): Player {
   const raw = store.getItem(saveKey);
   if (raw === null) return newSave(store, now);
   const player = decode(raw);
-  const upgraded = settleProjects(player.colony, now);
+  const upgraded = settleRules(player.colony, now);
   if (upgraded !== player.colony)
     return write(store, {
       ...player,

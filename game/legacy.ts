@@ -1,6 +1,6 @@
 import { catalog, workers, type Item } from "./catalog.ts";
 import {
-  advance,
+  advanceLegacy,
   ascend,
   buy,
   start,
@@ -16,7 +16,7 @@ import {
 
 function replayOrder(c: Colony, e: LogEntry) {
   if (e.time < c.at) throw Error("Out of order");
-  const ready = advance(c, e.time);
+  const ready = advanceLegacy(c, e.time);
   if (e.id === "ascend") return ascend(ready, "legacy");
   const order = Number.isSafeInteger(e.quantity) ? e.quantity : "max";
   const result = buy(ready, e.id, order);
@@ -39,7 +39,7 @@ function replay(c: Colony) {
   if (origin?.id !== "start") return;
   try {
     const orders = c.log.slice(0, -1).reverse();
-    const rebuilt = advance(
+    const rebuilt = advanceLegacy(
       orders.reduce(replayOrder, start(origin.time)),
       c.at,
     );

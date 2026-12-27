@@ -538,10 +538,10 @@ it("warns when a clock checkpoint cannot be saved and preserves the visible bala
 });
 
 it("tracks the rising energy target across offline production, ascension and reload", async () => {
-  const clock = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+  const clock = vi.spyOn(Date, "now").mockReturnValue(625_000);
   const c = start(0);
   c.ascensions = 1;
-  c.stock.nexus = 5;
+  c.stock.nexus = 4;
   localStorage.setItem(
     saveKey,
     JSON.stringify({ name: "Vega", version: 1, id: "rise", colony: c }),
@@ -550,34 +550,38 @@ it("tracks the rising energy target across offline production, ascension and rel
   await screen.findByText("Vesper Prime");
   press("Evolution");
   const bar = screen.getByRole("progressbar", { name: "Energy" });
-  expect(screen.getByText(/extra 5% of the first wait/)).toBeTruthy();
-  expect(bar.getAttribute("max")).toBe("2100");
+  expect(
+    screen.getByText(/Each additional Nexus adds less energy/),
+  ).toBeTruthy();
+  expect(bar.getAttribute("max")).toBe("2600");
   expect(bar.getAttribute("value")).toBe("1000");
-  expect(screen.getByText("1,000 / 2,100 energy")).toBeTruthy();
-  expect(screen.getByText("Ready in 00:18:20")).toBeTruthy();
+  expect(screen.getByText("1,000 / 2,600 energy")).toBeTruthy();
+  expect(screen.getByText("Ready in 00:16:40")).toBeTruthy();
   const button = screen.getByRole("button", { name: "Ascend" });
   expect(button.hasAttribute("disabled")).toBe(true);
-  clock.mockReturnValue(2_000_000);
+  clock.mockReturnValue(1_525_000);
   fireEvent(document, new Event("visibilitychange"));
   expect(button.hasAttribute("disabled")).toBe(true);
   expect(screen.getByText("Ready in 00:01:40")).toBeTruthy();
-  clock.mockReturnValue(2_100_000);
+  clock.mockReturnValue(1_625_000);
   fireEvent(document, new Event("visibilitychange"));
   expect(button.hasAttribute("disabled")).toBe(false);
-  expect(screen.getByText("2,100 / 2,100 energy")).toBeTruthy();
+  expect(screen.getByText("2,600 / 2,600 energy")).toBeTruthy();
   expect(screen.queryByText(/Ready in/)).toBeNull();
   press("Ascend");
   expect(screen.getByText(/bonus will increase to ×4/)).toBeTruthy();
   press("Reset and ascend");
-  await screen.findByText("0 / 4,400 energy");
+  await screen.findByText("0 / 6,400 energy");
   expect(screen.queryByText(/Ready in/)).toBeNull();
   view.unmount();
   setLanguage("de");
   render(<App />);
   await screen.findByText("Vesper Prime");
   press("Evolution");
-  expect(screen.getByText("0 / 4.400 Energie")).toBeTruthy();
-  expect(screen.getByText(/5 % der ersten Wartezeit/)).toBeTruthy();
+  expect(screen.getByText("0 / 6.400 Energie")).toBeTruthy();
+  expect(
+    screen.getByText(/Jeder weitere Nexus liefert weniger Energie/),
+  ).toBeTruthy();
   expect(
     screen.getByRole("button", { name: "Aufsteigen" }).hasAttribute("disabled"),
   ).toBe(true);
@@ -587,7 +591,7 @@ it("shows the last fraction of energy and time before an ascension", async () =>
   vi.spyOn(Date, "now").mockReturnValue(0);
   const c = start(0);
   c.stock.nexus = 1;
-  c.stock.energy = 999.5;
+  c.stock.energy = 998.25;
   localStorage.setItem(
     saveKey,
     JSON.stringify({ name: "Vega", version: 1, id: "near", colony: c }),
@@ -597,20 +601,20 @@ it("shows the last fraction of energy and time before an ascension", async () =>
   press("Evolution");
   expect(screen.getByText("Ready in 00:00:05")).toBeTruthy();
   c.ascensions = 10;
-  c.stock.energy = 1_536_000 - 0.001;
+  c.stock.energy = 2_411_520 - 0.001;
   localStorage.setItem(
     saveKey,
     JSON.stringify({ name: "Vega", version: 2, id: "near", colony: c }),
   );
   fireEvent(window, new StorageEvent("storage", { key: saveKey }));
   await screen.findByText("Ready in 00:00:01");
-  expect(screen.getByText("<0.01 energy left to reach 1.53M")).toBeTruthy();
+  expect(screen.getByText("<0.01 energy left to reach 2.41M")).toBeTruthy();
 });
 
 it("replaces ascension instructions with a final multiplier at level 100", async () => {
   const c = start(Date.now());
   c.ascensions = 99;
-  c.stock.energy = 5950 * 2 ** 99;
+  c.stock.energy = 7240 * 2 ** 99;
   localStorage.setItem(
     saveKey,
     JSON.stringify({ name: "Vega", version: 1, id: "end", colony: c }),

@@ -34,11 +34,7 @@ import {
   useHatchQuantity,
   type Controls,
 } from "./Colony.tsx";
-import {
-  ascensionBonus,
-  ascensionStepPercent,
-  evolution,
-} from "../game/evolution.ts";
+import { ascensionBonus, evolution } from "../game/evolution.ts";
 import { production, type Colony } from "../game/model.ts";
 import type { Standing, Action, Player } from "../game/protocol.ts";
 import { size, format, formatGap } from "../game/rank.ts";
@@ -145,7 +141,7 @@ function Evolution({ c, act, busy }: Controls) {
           ) : (
             <>
               <h2>{t("evolution.title")}</h2>
-              <p>{t("evolution.body", { percent: ascensionStepPercent })}</p>
+              <p>{t("evolution.body")}</p>
               <strong>
                 {t("evolution.multiplier", { n: format(multiplier) })}
               </strong>

@@ -159,6 +159,8 @@ export const en = {
   "world.expand": "Expand scenery",
   "world.collapse": "Collapse scenery",
 
+  "unit.nexusGain": "Next Nexus adds {rate} energy/s",
+  "unit.nexusTotal": "Total output {rate} energy/s",
   "unit.produces": "Produces {rate} {unit}/s",
   "unit.full": "Population limit",
   "unit.maxLevel": "Max level",
@@ -229,7 +231,7 @@ export const en = {
   "evolution.final": "Final multiplier ×{n}",
   "evolution.title": "Seed a new colony",
   "evolution.body":
-    "Each ascension permanently doubles production. With the same number of nexuses, each new target takes an extra {percent}% of the first wait. Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, ascension bonuses, projects and rewards.",
+    "Each ascension permanently doubles production. The energy target grows faster than production. Each additional Nexus adds less energy per second than the one before it. Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, ascension bonuses, projects and rewards.",
   "evolution.multiplier": "Current multiplier ×{n}",
   "evolution.progress": "{have} / {need} energy",
   "evolution.remaining": "{remaining} energy left to reach {need}",

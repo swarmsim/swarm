@@ -1,3 +1,5 @@
+import { colonyReader } from "../server/migration.ts";
+import { start, advance } from "../game/model.ts";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -128,7 +130,7 @@ test("ranked ascensions require the full server-calculated energy each run", asy
       });
       assert.equal(result.status, 200);
       version++;
-      now += id === "nexus" ? 9_999_999 : 300_000;
+      now += id === "nexus" ? 2_857_142 : 300_000;
     }
     const early = await action({
       type: "ascend",
@@ -138,9 +140,9 @@ test("ranked ascensions require the full server-calculated energy each run", asy
     assert.equal(early.status, 400);
     now++;
     if (run === 2) {
-      // The old doubled target is now 100 energy short.
+      // At 0.7/s the second run must reach 2,600 energy.
       assert.equal((await action({ type: "ascend" })).status, 400);
-      now += 500_000;
+      now += 857_143;
     }
     const result = await action({ type: "ascend" });
     assert.equal(result.status, 200);
@@ -906,4 +908,19 @@ test("the ranked project cutover survives restart and preserves previously funde
     await api.request("player/" + player.id, cookie)
   ).json();
   assert.equal(detail.stock.meat, after.stock.meat);
+});
+
+test("ranked Nexus income switches at deployment even across restarts", (t) => {
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  const c = start(now - 10000);
+  delete c.nexusCurve;
+  c.ascensions = 1;
+  c.stock.nexus = 25;
+  const state = JSON.stringify(c);
+  assert.equal(colonyReader(db)(state).stock.energy, 50);
+  now += 10000;
+  assert.equal(advance(colonyReader(db)(state), now).stock.energy, 75);
 });

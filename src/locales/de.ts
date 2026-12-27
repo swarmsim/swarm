@@ -161,6 +161,8 @@ export const de: Record<Key, string> = {
   "world.expand": "Szene vergrößern",
   "world.collapse": "Szene verkleinern",
 
+  "unit.nexusGain": "Nächster Nexus bringt {rate} Energie/s",
+  "unit.nexusTotal": "Insgesamt {rate} Energie/s",
   "unit.produces": "Erzeugt {rate} {unit}/s",
   "unit.full": "Einheitenlimit",
   "unit.maxLevel": "Max. Stufe",
@@ -231,7 +233,7 @@ export const de: Record<Key, string> = {
   "evolution.final": "Endgültiger Multiplikator ×{n}",
   "evolution.title": "Gründe eine neue Kolonie",
   "evolution.body":
-    "Jeder Aufstieg verdoppelt dauerhaft deine Produktion. Bei gleicher Anzahl an Nexus verlängert sich die Wartezeit pro Stufe um {percent} % der ersten Wartezeit. Der Aufstieg setzt Ressourcen, Einheiten, Gebäude und Upgrades zurück. Name, Gesamtbiomasse, Aufstiegsboni, Projekte und Belohnungen bleiben erhalten.",
+    "Jeder Aufstieg verdoppelt dauerhaft deine Produktion. Der Energiebedarf steigt schneller als die Produktion. Jeder weitere Nexus liefert weniger Energie pro Sekunde als der vorherige. Der Aufstieg setzt Ressourcen, Einheiten, Gebäude und Upgrades zurück. Name, Gesamtbiomasse, Aufstiegsboni, Projekte und Belohnungen bleiben erhalten.",
   "evolution.multiplier": "Aktueller Multiplikator ×{n}",
   "evolution.progress": "{have} / {need} Energie",
   "evolution.remaining": "Noch {remaining} Energie bis zum Ziel von {need}",

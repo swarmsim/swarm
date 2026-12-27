@@ -555,3 +555,32 @@ test("upgrading an idle active project never backfills unproduced time", () => {
   const migrated = openSave(db, 3600000);
   assert.equal(migrated.colony.projects?.elapsed.orbit, 100);
 });
+
+test("fresh saves earn the new rate immediately without a version change", () => {
+  const db = store();
+  const player = openSave(db, 0);
+  player.colony.stock.nexus = 3;
+  db.setItem(saveKey, JSON.stringify(player));
+  const loaded = openSave(db, 10000);
+  assert.equal(loaded.colony.stock.energy, 7);
+  assert.equal(loaded.version, player.version);
+});
+
+test("old solo saves and imports keep prior Nexus income exactly once", () => {
+  const db = store();
+  const old = openSave(db, 0);
+  delete old.colony.nexusCurve;
+  Object.assign(old.colony.stock, { nexus: 25, energy: 7 });
+  db.setItem(saveKey, JSON.stringify(old));
+  const upgraded = openSave(db, 10000);
+  assert.equal(upgraded.colony.stock.energy, 32);
+  assert.equal(openSave(db, 20000).colony.stock.energy, 44.5);
+  const restored = saveAction(
+    db,
+    upgraded,
+    { type: "restore", backup: old },
+    20000,
+  );
+  assert.equal(restored.colony.stock.energy, 57);
+  assert.equal(openSave(db, 30000).colony.stock.energy, 69.5);
+});

@@ -10,6 +10,7 @@ import {
   buy,
   quote,
   production,
+  nextNexusGain,
   ascend,
 } from "../game/model.ts";
 
@@ -99,70 +100,98 @@ test("structures, scouts and ascension multiply output, including offline", () =
     queen: 1,
   });
   const c = advance(home, 2000);
-  assert.equal(c.stock.energy, 1);
+  assert.equal(c.stock.energy, 1.75);
   assert.equal(c.stock.larva, 80);
   assert.ok(Math.abs(c.stock.territory - 1.4) < 1e-8);
   assert.equal(c.harvest, 12);
   assert.equal(c.stock.meat, 47);
-  c.stock.energy = 2100;
+  c.stock.energy = 2600;
   const reset = ascend(c);
   assert.equal(reset.harvest, 12);
   assert.equal(reset.log[0].quantity, 1);
   assert.equal(reset.log[1].id, "start");
 });
-test("five Nexuses take 100 seconds longer per ascension through level 100", () => {
-  let colony = start(0);
-  for (let level = 0; level < 100; level++) {
-    colony.stock.nexus = 5;
-    const end = colony.at + 2_000_000 + level * 100_000;
+test("Nexuses always help, but each adds less energy than the last", () => {
+  const c = start(0);
+  let previous = 0,
+    gain = Infinity;
+  for (let n = 1; n <= 100; n++) {
+    const preview = nextNexusGain(c);
+    c.stock.nexus = n;
+    const rate = production(c).energy;
+    assert.equal(preview, rate - previous);
+    assert.ok(rate > previous && rate - previous < gain);
+    assert.ok(Math.abs(advance(c, 1000).stock.energy - rate) < 1e-12);
+    gain = rate - previous;
+    previous = rate;
+  }
+  assert.ok(Math.abs(previous - 140 / 103) < 1e-12);
+});
+
+test("ascension costs rise faster than the Nexus bonus through all 100 runs", () => {
+  let colony = start(0),
+    target = 1000;
+  for (let run = 1; run <= 100; run++) {
+    colony.stock.nexus = 4;
+    const end = colony.at + target * 1250; // four Nexuses give 0.8/s before bonuses
     assert.throws(
       () => ascend(advance(colony, end - 1)),
       /Ascension unavailable/,
     );
     const ready = advance(colony, end);
-    assert.equal(ready.stock.energy, (1000 + 50 * level) * 2 ** level);
+    assert.equal(ready.stock.energy, target * 2 ** (run - 1));
     colony = ascend(ready);
-    assert.equal(colony.ascensions, level + 1);
+    assert.equal(colony.ascensions, run);
     assert.equal(colony.stock.energy, 0);
+    target += run <= 3 ? 300 : run > 18 && run <= 48 ? 35 : 65;
   }
   colony.stock.energy = 1e200;
   assert.throws(() => ascend(colony), /Ascension unavailable/);
 });
-test("a save between Nexus ticks cannot delay the exact ascension time", () => {
-  for (const level of [0, 1, 25, 99]) {
-    const c = start(0);
-    c.ascensions = level;
-    c.stock.nexus = 1;
-    const saved = advance(c, 120);
-    const end = 10_000_000 + 500_000 * level;
-    const early = advance(saved, end - 1);
-    assert.throws(() => ascend(early), /Ascension unavailable/);
-    const ready = advance(saved, end);
-    assert.equal(ready.stock.energy, (1000 + 50 * level) * 2 ** level);
-    assert.equal(advance(early, end).stock.energy, ready.stock.energy);
-    assert.equal(ascend(ready).ascensions, level + 1);
+test("split visits retain the first eligible millisecond even at high bonuses", () => {
+  for (const [level, cost] of [
+    [0, 1000],
+    [1, 1300],
+    [18, 2875],
+    [99, 7240],
+  ]) {
+    for (let n = 1; n <= 100; n++) {
+      const c = start(0);
+      c.ascensions = level;
+      c.stock.nexus = n;
+      const end = Math.ceil((cost * 10000 * (n + 3)) / (14 * n));
+      const saved = advance(c, Math.floor(end / 3));
+      const early = advance(saved, end - 1);
+      assert.throws(() => ascend(early), /Ascension unavailable/);
+      assert.equal(ascend(advance(early, end)).ascensions, level + 1);
+      assert.equal(ascend(advance(c, end)).ascensions, level + 1);
+    }
   }
 });
 test("repeated saves at high multipliers keep the same energy as one visit", () => {
   let c = start(0);
   c.ascensions = 10;
-  c.stock.nexus = 1;
+  c.stock.nexus = 4;
   for (let i = 1; i < 29; i++)
     c = advance(c, Math.floor((10_000_000 * i) / 29));
-  assert.equal(advance(c, 10_000_000).stock.energy, 1_024_000);
+  assert.equal(advance(c, 10_000_000).stock.energy, 8_192_000);
 });
 test("fractional preview times preserve sub-millisecond energy", () => {
   const c = start(0);
   c.stock.nexus = 1;
   const preview = advance(c, 0.5);
-  assert.equal(preview.stock.energy, 0.00005);
-  assert.equal(advance(preview, 1).stock.energy, 0.0001);
+  assert.equal(preview.stock.energy, 0.000175);
+  assert.equal(advance(preview, 1).stock.energy, 0.00035);
 });
-test("Nexus production preserves energy spent on upgrades through split sessions", () => {
+test("a new Nexus changes only future income and preserves upgrade debits", () => {
   const c = start(0);
   c.stock.nexus = 3;
-  const spent = buy(advance(c, 17_000), "synapse", 1);
-  assert.equal(advance(spent, 20_000).stock.energy, 1);
+  c.stock.meat = 64000;
+  c.stock.territory = 64;
+  const spent = buy(advance(c, 10_000), "synapse", 1);
+  assert.equal(spent.stock.energy, 2);
+  const expanded = buy(spent, "nexus", 1);
+  assert.equal(advance(expanded, 20_000).stock.energy, 10);
   c.stock.energy = 1e200;
   assert.equal(advance(c, 5000).stock.energy, 1e200);
 });
@@ -266,7 +295,7 @@ test("personal records count purchased and generated units and persist through a
   assert.equal(second.records?.hatched, 141);
   assert.equal(second.records?.highest, 2);
   const faster = advance(second, 626000);
-  faster.stock.energy = 2100;
+  faster.stock.energy = 2600;
   assert.equal(ascend(faster).records?.fastest, 5000);
 });
 
@@ -294,7 +323,7 @@ test("a same-tick ascension record is preserved across subsequent runs", () => {
   const c = start(0);
   c.stock.energy = 1000;
   const next = advance(ascend(c), 1000);
-  next.stock.energy = 2100;
+  next.stock.energy = 2600;
   assert.equal(ascend(next).records?.fastest, 0);
 });
 

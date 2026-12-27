@@ -91,7 +91,7 @@ export const nexus = item(
   "Nexus",
   { meat: 1000, territory: 1 },
   "energy",
-  0.1,
+  0.35,
 );
 export const catalog = [
   ...workers,

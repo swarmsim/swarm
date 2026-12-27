@@ -1,5 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
-import { advance, settleProjects, limit, type Colony } from "../game/model.ts";
+import {
+  advanceLegacy,
+  settleRules,
+  limit,
+  type Colony,
+} from "../game/model.ts";
 import { restoreRecords } from "../game/legacy.ts";
 
 // The first uncapped release wrote hourly snapshots but no deployment time.
@@ -29,19 +34,23 @@ export function biomassCutover(db: DatabaseSync) {
 
 // All colonies on a ranked server switch rules at the same instant, even
 // if their first subsequent action comes after a restart.
+function ruleCutover(
+  db: DatabaseSync,
+  table: "project_cutover" | "nexus_cutover",
+) {
+  db.exec(
+    `CREATE TABLE IF NOT EXISTS ${table}(id INTEGER PRIMARY KEY CHECK(id=1), at INTEGER NOT NULL)`,
+  );
+  db.prepare(`INSERT OR IGNORE INTO ${table} VALUES(1,?)`).run(Date.now());
+  return Number(db.prepare(`SELECT at FROM ${table} WHERE id=1`).get()!.at);
+}
+
 export function colonyReader(db: DatabaseSync) {
   const biomass = biomassCutover(db);
-  db.exec(
-    "CREATE TABLE IF NOT EXISTS project_cutover(id INTEGER PRIMARY KEY CHECK(id=1), at INTEGER NOT NULL)",
-  );
-  db.prepare("INSERT OR IGNORE INTO project_cutover VALUES(1,?)").run(
-    Date.now(),
-  );
-  const projects = Number(
-    db.prepare("SELECT at FROM project_cutover WHERE id=1").get()!.at,
-  );
+  const projects = ruleCutover(db, "project_cutover");
+  const nexuses = ruleCutover(db, "nexus_cutover");
   return (state: string) =>
-    settleProjects(restoreColony(state, biomass), projects);
+    settleRules(restoreColony(state, biomass), projects, nexuses);
 }
 
 export function restoreColony(state: string, cutover: number) {
@@ -49,7 +58,7 @@ export function restoreColony(state: string, cutover: number) {
   const restored = restoreRecords(c);
   if (c.records) return restored;
   // Settle offline time under the old cap, then resume uncapped production.
-  const settled = advance(restored, cutover);
+  const settled = advanceLegacy(restored, cutover);
   settled.stock.meat = Math.max(
     c.stock.meat,
     Math.min(limit, settled.stock.meat),

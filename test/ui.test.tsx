@@ -615,17 +615,17 @@ it("invalidates a pending ascension confirmation when another tab ascends", asyn
     document.dispatchEvent(new Event("visibilitychange"));
   });
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByText("0 / 2,100 energy")).toBeTruthy();
+  expect(screen.getByText("0 / 2,600 energy")).toBeTruthy();
 });
 it("distinguishes a nearly full energy bar from an affordable late ascension", async () => {
   const c = start(0);
   c.ascensions = 99;
-  c.stock.energy = 5949.999 * 2 ** 99;
+  c.stock.energy = 7239.999 * 2 ** 99;
   serveColony(c);
   render(<App />);
   await screen.findByText("Vesper Prime");
   press("Evolution");
-  expect(screen.getByText("6.33e26 energy left to reach 3.77e33")).toBeTruthy();
+  expect(screen.getByText("6.33e26 energy left to reach 4.58e33")).toBeTruthy();
   expect(
     screen.getByRole("button", { name: "Ascend" }).hasAttribute("disabled"),
   ).toBe(true);
@@ -1387,4 +1387,22 @@ it("stops recommending ascension once the last bonus is earned", () => {
   );
   expect(screen.getByText("All colony goals complete.")).toBeTruthy();
   expect(screen.queryByText(/Explore ascension/)).toBeNull();
+});
+
+it("shows the next Nexus gain until the structure limit, then the combined rate", () => {
+  const c = start(0);
+  c.ascensions = 1;
+  c.stock.nexus = 1;
+  const workshop = () => <Workshop c={c} act={vi.fn()} busy={false} />;
+  const view = render(workshop());
+  press("Structures");
+  const row = () =>
+    screen.getByRole("heading", { name: /^Nexus / }).parentElement!.textContent;
+  expect(row()).toContain("Next Nexus adds 0.42 energy/s");
+  c.stock.nexus = 99;
+  view.rerender(workshop());
+  expect(row()).toContain("Next Nexus adds 0.00079 energy/s");
+  c.stock.nexus = 100;
+  view.rerender(workshop());
+  expect(row()).toContain("Total output 2.71 energy/s");
 });

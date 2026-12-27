@@ -37,6 +37,7 @@ export type Colony = {
   ascensions: number;
   harvest: number;
   log: LogEntry[];
+  nexusCurve?: true;
   records?: Records;
   projects?: Funding;
   title?: Title;
@@ -53,6 +54,7 @@ export function start(at: number): Colony {
     at,
     stock: { ...empty, ...initial },
     ascensions: 0,
+    nexusCurve: true,
     records: freshRecords(at),
     harvest: 0,
     log: [{ time: at, id: "start", quantity: 1 }],
@@ -71,12 +73,26 @@ function multiplier(c: Colony, key: string) {
 export function output(c: Colony, item: Item) {
   return item.rate * multiplier(c, item.output);
 }
-const structures = catalog.filter((x) => x.group === "Structures");
+// Three Nexuses reach half the limiting rate. Normalize to the first
+// Nexus in the catalog so even a small colony gets a useful head start.
+// Keep the numerator in hundredths until the last division. Rounding
+// down a rate like 0.8 would add a second to the displayed countdown.
+function nexusRate(c: Colony, count: number) {
+  const ceiling = output(c, nexus) * 100 * 4;
+  return (ceiling * count) / (100 * (count + 3));
+}
+export function nextNexusGain(c: Colony) {
+  const count = c.stock.nexus;
+  return nexusRate(c, count + 1) - nexusRate(c, count);
+}
+const structures = catalog.filter(
+  (x) => x.group === "Structures" && x !== nexus,
+);
 export function production(c: Colony): Stock {
   const s = c.stock;
   const rates: Stock = {
     larva: s.invisiblehatchery * multiplier(c, "larva"),
-    energy: 0,
+    energy: nexusRate(c, s.nexus),
     territory: 0,
   };
   for (const unit of workers) rates[unit.output] = s[unit.id] * output(c, unit);
@@ -210,37 +226,60 @@ function credit(
 }
 
 export function advance(c: Colony, now: number) {
-  return simulate(c, now, false);
+  return simulate(c, now, "current");
+}
+
+export function advanceLegacy(c: Colony, now: number) {
+  return simulate(c, now, "legacy");
+}
+
+export function settleRules(
+  c: Colony,
+  projects: number,
+  nexuses = projects,
+): Colony {
+  const funded = settleProjects(c, projects);
+  if (funded.nexusCurve) return funded;
+  return { ...advanceLegacy(funded, nexuses), nexusCurve: true };
 }
 
 // Keep time already paid for under the original project rules.
-export function settleProjects(c: Colony, cutover: number): Colony {
+function settleProjects(c: Colony, cutover: number): Colony {
   if (!c.projects?.active || c.projects.rated) return c;
   return simulate(
     { ...c, projects: { ...c.projects, rated: true } },
     cutover,
+    c.nexusCurve ? "current" : "legacy",
     true,
   );
 }
-// A Nexus earns 0.0001 energy per millisecond before bonuses. Accumulate
-// those units as integers so a save cannot move an exact price boundary.
-function energyAfter(c: Colony, ms: number) {
-  const { energy, nexus: count } = c.stock;
-  if (!count) return energy;
-  const ticksPerEnergy = 1000 / output(c, nexus);
-  const ticks = energy * ticksPerEnergy + count * ms;
-  return Math.min(limit, snapInteger(ticks) / ticksPerEnergy);
+// Accumulate in units of the current production bonus so exact prices
+// stay attainable after splitting an interval across multiple sessions.
+function energyAfter(c: Colony, ms: number, rate: number) {
+  if (!rate) return c.stock.energy;
+  const bonus = ascensionBonus(c.ascensions);
+  const energy = c.stock.energy + (rate * ms) / 1000;
+  return Math.min(limit, snapInteger(energy / bonus) * bonus);
 }
 
-function simulate(c: Colony, now: number, legacy: boolean): Colony {
+function simulate(
+  c: Colony,
+  now: number,
+  rules: "current" | "legacy",
+  legacyProjects = false,
+): Colony {
   if (now <= c.at) return c;
   const dt = (now - c.at) / 1000,
     { stock, earned } = cascade(c, dt),
     rates = production(c);
   for (const key of ["larva", "territory"])
     stock[key] = Math.min(limit, stock[key] + rates[key] * dt);
-  stock.energy = energyAfter(c, now - c.at);
-  const funding = credit(c, now - c.at, stock, earned, legacy);
+  const rate =
+    rules === "legacy"
+      ? (c.stock.nexus * ascensionBonus(c.ascensions)) / 10
+      : rates.energy;
+  stock.energy = energyAfter(c, now - c.at, rate);
+  const funding = credit(c, now - c.at, stock, earned, legacyProjects);
   const harvest = c.harvest + earned;
   const records = produced(c, stock, rates.territory * dt);
   return withUnlocks(c, { ...c, ...funding, stock, at: now, harvest, records });
