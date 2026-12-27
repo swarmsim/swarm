@@ -82,11 +82,16 @@ The game is available in English and German. It follows the browser's preferred 
 
 ## Evolution
 
-The first ascension costs **1,000 energy**. Each ascension permanently doubles production, including energy. With the same number of nexuses, each new target adds **5% of the first wait**. After `n` completed ascensions, the next target is `(1,000 + 50 × n) × 2ⁿ` energy. The first four targets are 1,000, 2,100, 4,400 and 9,200 energy. The limit is 100 ascensions.
+The first ascension costs **1,000 energy**. Each ascension permanently doubles production, including energy. Energy targets rise faster to account for how quickly you can rebuild. The first four targets are 1,000, 2,600, 6,400 and 15,200 energy. You can ascend 100 times.
 
-Build more nexuses to shorten the wait. Starting from zero energy with five nexuses, the first ascension takes 33 minutes and 20 seconds. Each subsequent ascension takes another 100 seconds, reaching 3 hours, 18 minutes and 20 seconds for the 100th. Ten nexuses halve those times. Evolution shows the time remaining at your current rate, including production while away. Spending energy on upgrades delays ascension.
+Every Nexus helps, but each adds less energy per second than the last. Before ascension bonuses, one Nexus produces 0.35 energy per second, three produce 0.7 together, and 100 produce about 1.36. **Structures** shows what the next Nexus adds. **Evolution** shows the wait at your current rate. Production continues while you’re away. Spending energy on upgrades delays ascension.
 
-Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, records, ascension bonuses, projects and rewards. Existing saves keep their energy and completed ascensions. The new target applies to the current run.
+For the exact rates, multiply both of these values by `2ⁿ` after `n` completed ascensions.
+
+- With `k` Nexuses, base energy per second is `1.4 × k / (k + 3)`.
+- The base target starts at 1,000. Add 300 after each of ascensions 1–3, 65 after each of 4–18, 35 after each of 19–48, then 65 after each remaining ascension.
+
+Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, records, ascension bonuses, projects and rewards. Existing saves keep their energy and completed ascensions. The new target applies to the current run. Previous Nexus rates apply until the first load of an older solo save or backup, or until the ranked server switches rules.
 
 ## Compare players in multiplayer
 
