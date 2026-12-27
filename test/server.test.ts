@@ -110,6 +110,42 @@ test("scores cannot be posted, invalid actions do not spend a revision", async (
     200,
   );
 });
+test("ranked ascensions require the full server-calculated energy each run", async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const api = await serve();
+  t.after(api.close);
+  const { cookie } = await joinGame(api.request);
+  let version = 0;
+  const action = (body: object) =>
+    api.request("action", cookie, { ...body, version });
+  for (let run = 1; run <= 2; run++) {
+    for (const id of ["drone", "swarmling", "nexus"]) {
+      const result = await action({
+        type: "buy",
+        id,
+        order: id === "drone" ? 3 : 1,
+      });
+      assert.equal(result.status, 200);
+      version++;
+      now += id === "nexus" ? 5_000_000 : 300_000;
+    }
+    const early = await action({
+      type: "ascend",
+      energy: 1e200,
+      ascensions: 0,
+    });
+    assert.equal(early.status, 400);
+    now += 5_000_000;
+    const result = await action({ type: "ascend" });
+    assert.equal(result.status, 200);
+    const player = await result.json();
+    assert.equal(player.version, ++version);
+    assert.equal(player.colony.ascensions, run);
+    assert.equal(player.colony.stock.energy, 0);
+  }
+});
+
 test("polling never creates a player, ranks are compact and names are unique", async (t) => {
   const api = await serve();
   t.after(api.close);

@@ -227,13 +227,15 @@ export const en = {
   "evolution.final": "Final multiplier ×{n}",
   "evolution.title": "Seed a new colony",
   "evolution.body":
-    "Double production across your swarm forever. Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, ascension bonuses, projects and rewards.",
+    "Each ascension permanently doubles production and the energy needed to ascend again. Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, ascension bonuses, projects and rewards.",
   "evolution.multiplier": "Current multiplier ×{n}",
   "evolution.progress": "{have} / {need} energy",
+  "evolution.remaining": "{remaining} energy left to reach {need}",
+  "evolution.wait": "Ready in {time}",
   "evolution.ascend": "Ascend",
   "evolution.energyTitle": "Generate energy",
   "evolution.energyBody":
-    "Hatch swarmlings to gain territory. Build a nexus in Structures for {meat} biomass and 1 territory. Each nexus produces energy while you play or are away.",
+    "Hatch swarmlings to gain territory. Your first nexus costs {meat} biomass and 1 territory in Structures. Build more to ascend faster, even while you’re away.",
   "evolution.confirmTitle": "Ascend now?",
   "evolution.confirmBody":
     "Your colony will reset immediately. Your production bonus will increase to ×{n}.",

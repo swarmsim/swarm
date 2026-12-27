@@ -11,8 +11,14 @@ import {
   GitCompareArrows,
 } from "lucide-react";
 import { catalog, resources } from "../game/catalog.ts";
-import { maxAscensions } from "../game/model.ts";
-import { brief, format, metrics, type Metric } from "../game/rank.ts";
+import { maxAscensions } from "../game/evolution.ts";
+import {
+  brief,
+  format,
+  formatGap,
+  metrics,
+  type Metric,
+} from "../game/rank.ts";
 import type { BoardPage, BoardRow, Standing, Stats } from "../game/protocol.ts";
 import { Art, Modal } from "./common.tsx";
 import { request } from "./session.ts";
@@ -147,10 +153,7 @@ function gap(page: BoardPage | undefined, key: Metric) {
   if (!page?.you) return "–";
   const target = page.next ?? page.leader;
   if (!target) return "–";
-  const difference = target[key] - page.you[key];
-  return difference > 0 && difference < 0.01
-    ? "<" + format(0.01, 2)
-    : brief(difference);
+  return formatGap(target[key] - page.you[key]);
 }
 function BoardStats({ page, sort }: { page?: BoardPage; sort: Metric }) {
   const { you, total } = page ?? {};

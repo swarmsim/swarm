@@ -33,13 +33,14 @@ import {
   useHatchQuantity,
   type Controls,
 } from "./Colony.tsx";
-import { ascensionCost, maxAscensions } from "../game/model.ts";
+import { ascensionBonus, evolution } from "../game/evolution.ts";
+import { production, type Colony } from "../game/model.ts";
 import type { Standing, Action, Player } from "../game/protocol.ts";
-import { size, format } from "../game/rank.ts";
+import { size, format, formatGap } from "../game/rank.ts";
 import { ProjectStatus, Projects, UnlockNotice } from "./Projects.tsx";
 import { Statistics } from "./Statistics.tsx";
 import { Board } from "./Board.tsx";
-import { Art, Modal } from "./common.tsx";
+import { Art, Modal, countdown } from "./common.tsx";
 import { t, language, languages, setLanguage, type Lang } from "./i18n.ts";
 import "./style.css";
 
@@ -88,10 +89,37 @@ const useGame: (showBoard: boolean) => Game = solo ? useSolo : useSession;
 const savedLabel = solo ? "solo.saved" : "status.saved";
 const loadingLabel = solo ? "solo.loading" : "loading.connecting";
 const privacyLabel = solo ? "solo.privacy" : "settings.privacy";
+function EnergyProgress({ c, cost }: { c: Colony; cost: number }) {
+  const { energy } = c.stock;
+  const rate = production(c).energy;
+  const remaining = cost - energy;
+  const have = format(energy, 2),
+    need = format(cost);
+  // Compact numbers can look identical just before the threshold.
+  const label =
+    remaining > 0 && have === need
+      ? t("evolution.remaining", { remaining: formatGap(remaining), need })
+      : t("evolution.progress", { have, need });
+  return (
+    <>
+      <progress
+        aria-label={t("metric.energy")}
+        aria-valuetext={label}
+        value={energy}
+        max={cost}
+      />
+      <p>{label}</p>
+      {remaining > 0 && rate > 0 && (
+        <p>
+          {t("evolution.wait", { time: countdown((remaining * 1000) / rate) })}
+        </p>
+      )}
+    </>
+  );
+}
 function Evolution({ c, act, busy }: Controls) {
   const [confirm, set] = useState(false);
-  const ready = c.stock.energy >= ascensionCost;
-  const complete = c.ascensions >= maxAscensions;
+  const { multiplier, cost, complete, ready } = evolution(c);
   return (
     <div className="evolution">
       <h1>{t("page.Evolution")}</h1>
@@ -107,24 +135,16 @@ function Evolution({ c, act, busy }: Controls) {
             <>
               <h2>{t("evolution.complete")}</h2>
               <p>{t("evolution.completedBody")}</p>
-              <strong>
-                {t("evolution.final", { n: format(2 ** c.ascensions) })}
-              </strong>
+              <strong>{t("evolution.final", { n: format(multiplier) })}</strong>
             </>
           ) : (
             <>
               <h2>{t("evolution.title")}</h2>
               <p>{t("evolution.body")}</p>
               <strong>
-                {t("evolution.multiplier", { n: format(2 ** c.ascensions) })}
+                {t("evolution.multiplier", { n: format(multiplier) })}
               </strong>
-              <progress value={c.stock.energy} max={ascensionCost} />
-              <p>
-                {t("evolution.progress", {
-                  have: format(c.stock.energy, 2),
-                  need: format(ascensionCost),
-                })}
-              </p>
+              <EnergyProgress c={c} cost={cost} />
               <button
                 className="primary"
                 disabled={!ready || busy}
@@ -149,7 +169,7 @@ function Evolution({ c, act, busy }: Controls) {
         <Modal title={t("evolution.confirmTitle")} close={() => set(false)}>
           <p>
             {t("evolution.confirmBody", {
-              n: format(2 ** (c.ascensions + 1)),
+              n: format(ascensionBonus(c.ascensions + 1)),
             })}
           </p>
           <button

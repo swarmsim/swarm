@@ -450,6 +450,40 @@ test("legacy logs recover completed ascension times and pre-reset achievements",
   assert.equal(load()?.runStart, 10600000);
 });
 
+test("a legacy second ascension at 1,000 energy still recovers its record", () => {
+  const c = start(0);
+  c.at = 16_200_000;
+  c.ascensions = 2;
+  delete c.records;
+  // Two runs with one Nexus each. The second earned 1,000 in 5,000 seconds.
+  for (const [at, end] of [
+    [0, 10_600_000],
+    [10_600_000, 16_200_000],
+  ]) {
+    c.log.unshift(
+      { time: end, id: "ascend", quantity: 1 },
+      { time: at + 600_000, id: "nexus", quantity: 1 },
+      { time: at + 300_000, id: "swarmling", quantity: 1 },
+      { time: at, id: "drone", quantity: 3 },
+    );
+  }
+  const raw = JSON.stringify({ format: saveKey, name: "Nova", colony: c });
+  const restored = parseBackup(raw).colony;
+  assert.equal(restored.records?.fastest, 5_600_000);
+  assert.equal(restored.records?.hatched, 8);
+  assert.deepEqual(restored.stock, c.stock);
+  assert.deepEqual(
+    restoreColony(JSON.stringify(c), c.at).records,
+    restored.records,
+  );
+  // A log that could not even pay the old price cannot prove a record.
+  c.log[1].time++;
+  assert.equal(
+    restoreColony(JSON.stringify(c), c.at).records?.fastest,
+    undefined,
+  );
+});
+
 test("partial legacy histories recover scaled territory costs even when purchases drop out of the log", () => {
   let c = buy(advance(buy(start(0), "drone", 1), 800000), "swarmling", 1);
   c = advance(c, c.at + 48715000);

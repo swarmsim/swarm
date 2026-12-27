@@ -26,7 +26,7 @@ import {
 import type { Colony } from "../game/model.ts";
 import { biomassRate } from "../game/records.ts";
 import { format } from "../game/rank.ts";
-import { Art } from "./common.tsx";
+import { Art, countdown } from "./common.tsx";
 import type { Controls } from "./Colony.tsx";
 import { solo } from "./edition.ts";
 import { Emblem, worldName } from "./Rewards.tsx";
@@ -35,14 +35,7 @@ import { t } from "./i18n.ts";
 type Card = Controls & { id: Project };
 const percent = share * 100;
 function remaining(c: Colony, id: Project) {
-  const seconds = Math.ceil((durations[id] - progress(c, id)) / 1000);
-  return [
-    Math.floor(seconds / 3600),
-    Math.floor(seconds / 60) % 60,
-    seconds % 60,
-  ]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
+  return countdown(durations[id] - progress(c, id));
 }
 
 export function ProjectStatus({ c, open }: { c: Colony; open: () => void }) {

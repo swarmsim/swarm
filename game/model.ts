@@ -1,3 +1,4 @@
+import { ascensionBonus, evolution } from "./evolution.ts";
 import {
   catalog,
   initial,
@@ -43,8 +44,6 @@ export type Colony = {
   emblem?: boolean;
 };
 export const limit = 1e200;
-export const maxAscensions = 100;
-export const ascensionCost = 1000;
 export function start(at: number): Colony {
   const empty = Object.fromEntries(
     [...resources, ...catalog.map((x) => x.id)].map((k) => [k, 0]),
@@ -66,7 +65,7 @@ const boosts: Record<string, string> = {
 };
 function multiplier(c: Colony, key: string) {
   const boost = boosts[key];
-  return 2 ** ((boost ? c.stock[boost] : 0) + c.ascensions);
+  return ascensionBonus(c.ascensions) * (boost ? 2 ** c.stock[boost] : 1);
 }
 export function output(c: Colony, item: Item) {
   return item.rate * multiplier(c, item.output);
@@ -307,9 +306,11 @@ export function buy(c: Colony, id: string, order: Order): Colony {
   records.peak = Math.max(records.peak, biomassRate({ ...c, stock }));
   return withUnlocks(c, { ...c, stock, records, log: record(c, id, quantity) });
 }
-export function ascend(c: Colony): Colony {
-  if (c.stock.energy < ascensionCost || c.ascensions >= maxAscensions)
-    throw new Error("Ascension unavailable");
+export function ascend(
+  c: Colony,
+  rules: "current" | "legacy" = "current",
+): Colony {
+  if (!evolution(c, rules).ready) throw new Error("Ascension unavailable");
   return withUnlocks(c, {
     ...c,
     ...start(c.at),

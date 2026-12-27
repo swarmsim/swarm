@@ -1,3 +1,4 @@
+import { maxAscensions } from "./evolution.ts";
 import { biomassRate } from "./records.ts";
 import type { Colony } from "./model.ts";
 
@@ -40,7 +41,7 @@ const milestones = {
   explorer: (c: Colony) => (c.records?.territory ?? 0) >= 1000,
   reborn: (c: Colony) => c.ascensions >= 1,
   architect: (c: Colony) => (c.records?.highest ?? 0) >= 10,
-  eternal: (c: Colony) => c.ascensions >= 100,
+  eternal: (c: Colony) => c.ascensions >= maxAscensions,
   titan: (c: Colony) => c.harvest >= threshold,
 };
 export type Title = keyof typeof milestones | Project;

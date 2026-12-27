@@ -104,14 +104,29 @@ test("structures, scouts and ascension multiply output, including offline", () =
   assert.ok(Math.abs(c.stock.territory - 1.4) < 1e-8);
   assert.equal(c.harvest, 12);
   assert.equal(c.stock.meat, 47);
-  c.stock.energy = 1000;
+  c.stock.energy = 2000;
   const reset = ascend(c);
   assert.equal(reset.harvest, 12);
   assert.equal(reset.log[0].quantity, 1);
   assert.equal(reset.log[1].id, "start");
-  reset.ascensions = 100;
-  reset.stock.energy = 1000;
-  assert.throws(() => ascend(reset));
+});
+test("each ascension doubles the energy target and Nexus output through level 100", () => {
+  let colony = start(0);
+  for (let level = 0; level < 100; level++) {
+    colony.stock.nexus = 5;
+    const end = colony.at + 2_000_000;
+    assert.throws(
+      () => ascend(advance(colony, end - 1)),
+      /Ascension unavailable/,
+    );
+    const ready = advance(colony, end);
+    assert.equal(ready.stock.energy, 1000 * 2 ** level);
+    colony = ascend(ready);
+    assert.equal(colony.ascensions, level + 1);
+    assert.equal(colony.stock.energy, 0);
+  }
+  colony.stock.energy = 1e200;
+  assert.throws(() => ascend(colony), /Ascension unavailable/);
 });
 test("quotes enforce scaling, caps and one structure per purchase", () => {
   const c = start(1000);
@@ -213,7 +228,7 @@ test("personal records count purchased and generated units and persist through a
   assert.equal(second.records?.hatched, 141);
   assert.equal(second.records?.highest, 2);
   const faster = advance(second, 626000);
-  faster.stock.energy = 1000;
+  faster.stock.energy = 2000;
   assert.equal(ascend(faster).records?.fastest, 5000);
 });
 
@@ -241,7 +256,7 @@ test("a same-tick ascension record is preserved across subsequent runs", () => {
   const c = start(0);
   c.stock.energy = 1000;
   const next = advance(ascend(c), 1000);
-  next.stock.energy = 1000;
+  next.stock.energy = 2000;
   assert.equal(ascend(next).records?.fastest, 0);
 });
 

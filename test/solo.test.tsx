@@ -537,10 +537,74 @@ it("warns when a clock checkpoint cannot be saved and preserves the visible bala
   expect(JSON.parse(localStorage.getItem(saveKey)!).colony.harvest).toBe(3600);
 });
 
+it("tracks the rising energy target across offline production, ascension and reload", async () => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+  const c = start(0);
+  c.ascensions = 1;
+  c.stock.nexus = 5;
+  localStorage.setItem(
+    saveKey,
+    JSON.stringify({ name: "Vega", version: 1, id: "rise", colony: c }),
+  );
+  const view = render(<App />);
+  await screen.findByText("Vesper Prime");
+  press("Evolution");
+  const bar = screen.getByRole("progressbar", { name: "Energy" });
+  expect(bar.getAttribute("max")).toBe("2000");
+  expect(bar.getAttribute("value")).toBe("1000");
+  expect(screen.getByText("1,000 / 2,000 energy")).toBeTruthy();
+  expect(screen.getByText("Ready in 00:16:40")).toBeTruthy();
+  const button = screen.getByRole("button", { name: "Ascend" });
+  expect(button.hasAttribute("disabled")).toBe(true);
+  clock.mockReturnValue(2_000_000);
+  fireEvent(document, new Event("visibilitychange"));
+  expect(button.hasAttribute("disabled")).toBe(false);
+  expect(screen.getByText("2,000 / 2,000 energy")).toBeTruthy();
+  expect(screen.queryByText(/Ready in/)).toBeNull();
+  press("Ascend");
+  expect(screen.getByText(/bonus will increase to ×4/)).toBeTruthy();
+  press("Reset and ascend");
+  await screen.findByText("0 / 4,000 energy");
+  expect(screen.queryByText(/Ready in/)).toBeNull();
+  view.unmount();
+  setLanguage("de");
+  render(<App />);
+  await screen.findByText("Vesper Prime");
+  press("Evolution");
+  expect(screen.getByText("0 / 4.000 Energie")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Aufsteigen" }).hasAttribute("disabled"),
+  ).toBe(true);
+});
+
+it("shows the last fraction of energy and time before an ascension", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(0);
+  const c = start(0);
+  c.stock.nexus = 1;
+  c.stock.energy = 999.5;
+  localStorage.setItem(
+    saveKey,
+    JSON.stringify({ name: "Vega", version: 1, id: "near", colony: c }),
+  );
+  render(<App />);
+  await screen.findByText("Vesper Prime");
+  press("Evolution");
+  expect(screen.getByText("Ready in 00:00:05")).toBeTruthy();
+  c.ascensions = 10;
+  c.stock.energy = 1_024_000 - 0.001;
+  localStorage.setItem(
+    saveKey,
+    JSON.stringify({ name: "Vega", version: 2, id: "near", colony: c }),
+  );
+  fireEvent(window, new StorageEvent("storage", { key: saveKey }));
+  await screen.findByText("Ready in 00:00:01");
+  expect(screen.getByText("<0.01 energy left to reach 1.02M")).toBeTruthy();
+});
+
 it("replaces ascension instructions with a final multiplier at level 100", async () => {
   const c = start(Date.now());
   c.ascensions = 99;
-  c.stock.energy = 1000;
+  c.stock.energy = 1000 * 2 ** 99;
   localStorage.setItem(
     saveKey,
     JSON.stringify({ name: "Vega", version: 1, id: "end", colony: c }),

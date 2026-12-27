@@ -75,10 +75,18 @@ The start command builds the frontend and serves it with the API on [127.0.0.1:2
 
 1. Hatch drones. Each costs 10 biomass and one larva. Select Max to spend all available resources on the chosen unit.
 2. Grow to 100 drones and save 810 biomass and one larva for a queen. The queen consumes those drones and produces two new drones per second. Higher tiers appear as their predecessors grow.
-3. Hatch swarmlings for territory. Structures increase larva production and generate energy. Upgrades multiply output. Ascend at 1,000 energy to reset the colony and double production permanently.
+3. Hatch swarmlings for territory. Structures increase larva production and generate energy. Upgrades multiply output. Open Evolution to see how much energy you need to ascend.
 4. Open Settings to set your public name, language, sound, animations and beginner hints. Short hints teach the basics during play and stop once you have learned them. The game also works with reduced motion and without WebGL.
 
 The game is available in English and German. It follows the browser's preferred languages and falls back to English. A language chosen in Settings is saved in the browser and takes precedence. To add a language, copy [src/locales/de.ts](src/locales/de.ts), translate it and register it in [src/i18n.ts](src/i18n.ts). The type check reports missing keys.
+
+## Evolution
+
+The first ascension costs **1,000 energy**. Each ascension permanently doubles production, including energy, and doubles the next target to **2,000**, **4,000**, **8,000** and so on. The limit is 100 ascensions.
+
+Build more nexuses to shorten the wait. From zero energy, five nexuses take 33 minutes and 20 seconds to reach the target at any level. Ten take 16 minutes and 40 seconds. Evolution shows the time remaining at your current rate, including production while away. Spending energy on upgrades delays ascension.
+
+Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, records, ascension bonuses, projects and rewards. Existing saves keep their energy and completed ascensions. The new target applies to the current run.
 
 ## Compare players in multiplayer
 

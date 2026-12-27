@@ -230,13 +230,15 @@ export const de: Record<Key, string> = {
   "evolution.final": "Endgültiger Multiplikator ×{n}",
   "evolution.title": "Gründe eine neue Kolonie",
   "evolution.body":
-    "Verdopple die Produktion deines Schwarms für immer. Der Aufstieg setzt Ressourcen, Einheiten, Gebäude und Upgrades zurück. Name, Gesamtbiomasse, Aufstiegsboni, Projekte und Belohnungen bleiben erhalten.",
+    "Jeder Aufstieg verdoppelt dauerhaft deine Produktion und den Energiebedarf für den nächsten Aufstieg. Der Aufstieg setzt Ressourcen, Einheiten, Gebäude und Upgrades zurück. Name, Gesamtbiomasse, Aufstiegsboni, Projekte und Belohnungen bleiben erhalten.",
   "evolution.multiplier": "Aktueller Multiplikator ×{n}",
   "evolution.progress": "{have} / {need} Energie",
+  "evolution.remaining": "Noch {remaining} Energie bis zum Ziel von {need}",
+  "evolution.wait": "Bereit in {time}",
   "evolution.ascend": "Aufsteigen",
   "evolution.energyTitle": "Energie erzeugen",
   "evolution.energyBody":
-    "Brüte Schwärmlinge aus, um Territorium zu gewinnen. Baue unter Gebäude einen Nexus für {meat} Biomasse und 1 Territorium. Jeder Nexus erzeugt Energie, während du spielst oder weg bist.",
+    "Brüte Schwärmlinge aus, um Territorium zu gewinnen. Dein erster Nexus kostet unter Gebäude {meat} Biomasse und 1 Territorium. Baue weitere, um schneller aufzusteigen, auch wenn du offline bist.",
   "evolution.confirmTitle": "Jetzt aufsteigen?",
   "evolution.confirmBody":
     "Deine Kolonie wird sofort zurückgesetzt. Dein Produktionsbonus steigt auf ×{n}.",

@@ -114,3 +114,8 @@ export function short(n: number) {
 export function brief(n: number) {
   return format(n, n < 10 ? 2 : 0);
 }
+export function formatGap(difference: number) {
+  return difference > 0 && difference < 0.01
+    ? "<" + format(0.01, 2)
+    : brief(difference);
+}

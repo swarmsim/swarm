@@ -1,3 +1,4 @@
+import { maxAscensions } from "./evolution.ts";
 import {
   advance,
   settleProjects,
@@ -27,7 +28,7 @@ const stockKeys = Object.keys(start(0).stock);
 const levels = catalog.filter((item) => item.group !== "Units");
 const logIds = new Set(["start", "ascend", ...catalog.map((item) => item.id)]);
 const count = (n: number) => Number.isSafeInteger(n) && n >= 0;
-const level = (n: number) => count(n) && n <= 100;
+const level = (n: number, max = 100) => count(n) && n <= max;
 const total = (n: number) => Number.isFinite(n) && n >= 0;
 const amount = (n: number) => total(n) && n <= limit;
 function validRecords(r: Records, at: number) {
@@ -75,7 +76,7 @@ function validColony(c: Colony) {
   return (
     count(c.at) &&
     Number.isFinite(new Date(c.at).getTime()) &&
-    level(c.ascensions) &&
+    level(c.ascensions, maxAscensions) &&
     total(c.harvest) &&
     (c.records === undefined || validRecords(c.records, c.at)) &&
     validStock(c.stock) &&
