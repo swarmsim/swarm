@@ -82,16 +82,43 @@ The game is available in English and German. It follows the browser's preferred 
 
 ## Evolution
 
-The first ascension costs **1,000 energy**. Each ascension permanently doubles production, including energy. Energy targets rise faster to account for how quickly you can rebuild. The first four targets are 1,000, 2,600, 6,400 and 15,200 energy. You can ascend 100 times.
+The first ascension costs **1,000 energy**. Each ascension permanently doubles production, including energy. Energy targets rise faster to account for how quickly you can rebuild. The first four targets are 1,000, 2,600, 6,400 and 16,000 energy. You can ascend 100 times.
 
 Every Nexus helps, but each adds less energy per second than the last. Before ascension bonuses, one Nexus produces 0.35 energy per second, three produce 0.7 together, and 100 produce about 1.36. **Structures** shows what the next Nexus adds. **Evolution** shows the wait at your current rate. Production continues while you’re away. Spending energy on upgrades delays ascension.
 
-For the exact rates, multiply both of these values by `2ⁿ` after `n` completed ascensions.
+Before skills and temporary boosts, multiply both of these values by `2ⁿ` after `n` completed ascensions.
 
 - With `k` Nexuses, base energy per second is `1.4 × k / (k + 3)`.
-- The base target starts at 1,000. Add 300 after each of ascensions 1–3, 65 after each of 4–18, 35 after each of 19–48, then 65 after each remaining ascension.
+- The base target starts at 1,000. Each reset adds to the base target. Add 300 for each of resets 1–2, 400 for reset 3, 100 for each of 4–9, 225 for reset 10, 65 for each of 11–18, 35 for each of 19–48, then 55 per reset. The larger steps at 3 and 10 account for conversions and saved skill points.
 
 Ascending resets resources, units, structures and upgrades. You keep your name, lifetime biomass, records, ascension bonuses, projects and rewards. Existing saves keep their energy and completed ascensions. The new target applies to the current run. Previous Nexus rates apply until the first load of an older solo save or backup, or until the ranked server switches rules.
+
+### Active abilities
+
+After your first ascension, open **Colony** or **Evolution** to use an ability. Both pages show the current cost, effect and remaining cooldown. Cooldowns start on activation. Boosts expire on the game clock even while offline. Ascending clears all temporary effects and cooldowns. There is no penalty for leaving abilities unused.
+
+- **Nexus Overdrive** unlocks at ascension 1. Triple energy production for 15 seconds, gaining 5 seconds per ascension up to 60 seconds. Requires a Nexus. Cooldown of 5 minutes.
+- **Biomass Conversion** unlocks at ascension 3. With at least 1,000 biomass and a Nexus, spend 25% of current biomass to receive 15 seconds of normal energy production. Cooldown of 3 minutes.
+- **Territorial Harvest** unlocks at ascension 3. With at least 1 territory and a Nexus, spend 25% of current territory to receive 25 seconds of normal energy production. Cooldown of 5 minutes.
+- **Swarm Frenzy** unlocks at ascension 5. Double worker and scout production for 90 seconds. Cooldown of 8 minutes.
+
+Conversions benefit from permanent Nexus improvements. Overdrive leaves conversion payouts unchanged. Converting resources preserves lifetime records. The server calculates the actual trade at the moment it processes your action.
+
+### Evolution skills
+
+Earn one permanent point per completed ascension, including earlier runs on existing saves. Open **Evolution** after 10 ascensions to spend your first 10 points. A rank costs one point. Rank 5 unlocks the next skill in the path. Each skill has 15 ranks. You can spend a single point or use Max to buy as many ranks as possible. **Refund points** clears the whole tree once per run and leaves cooldowns intact.
+
+- **Metabolism** improves biomass production, larva production and Biomass Conversion.
+- **Expansion** improves scout output, reduces building prices and improves Territorial Harvest.
+- **Transcendence** improves Nexus output, Overdrive and Frenzy.
+
+### Reproduce the balance study
+
+Run `SEEDS=21 node scripts/balance.mjs > campaigns.csv` with Node 24.12 or newer. For a shorter comparison run `node scripts/balance.mjs active builder passive periodic` with a fixed three-second decision interval. These simulations use the game model in memory, without accessing saves or running a server.
+
+The 21-seed comparison uses 2–5 seconds per decision plus two seconds on changes between action groups. The active and builder profiles share a skill path and construction priorities. Only the active profile uses abilities. Passive and periodic play start each run with three minutes of building and return for 30 seconds every ten minutes. Only periodic uses abilities. The CSV reports seconds to eligibility (`ready`) and seconds to the next reset decision (`total`). Both include construction and upgrade costs.
+
+Median time for 100 ascensions was 55.8 hours for active play, 91.0 for continuous building without abilities, 79.4 for periodic play and 101.0 for passive play. The comparison measures simulated elapsed time. Breaks, player decisions and different builds can change the results.
 
 ## Compare players in multiplayer
 
