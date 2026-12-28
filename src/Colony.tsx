@@ -258,7 +258,11 @@ function UnitRow({
       <div className="identity">
         <h3>
           {name(id)}{" "}
-          <span key={format(c.stock[id])}>{format(c.stock[id])}</span>
+          <span>
+            <data value={c.stock[id]} key={format(c.stock[id])}>
+              {format(c.stock[id])}
+            </data>
+          </span>
         </h3>
         <p>{unitDescription(c, item, maxed)}</p>
         {tip}
@@ -736,7 +740,9 @@ function Cost({
       {Object.entries(cost).map(([k, n]) => (
         <span key={k} className={n > c.stock[k] ? "short" : ""}>
           <Art id={k} />
-          {format(n)} {name(k, n)}
+          {format(n)}
+          {"\n"}
+          {name(k, n)}
         </span>
       ))}
       {tooSmall ? (
