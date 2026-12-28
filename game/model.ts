@@ -341,9 +341,11 @@ function maxBatch(current: number, available: number) {
 }
 function imprecise(current: number, quantity: number) {
   const total = current + quantity;
-  // Adding a batch can also discard part of a fractional worker when
-  // crossing a power of two. Allow only sub-unit floating-point noise.
-  return Math.abs(total - current - quantity) > 1e-8;
+  // Fractional production can round in either direction when the total
+  // crosses a power of two. Scale the tolerance with the batch, but never
+  // accept an ambiguous whole-unit gain or a hatch that rounds away.
+  const error = Math.abs(total - current - quantity);
+  return error >= 0.5 || error > quantity * 1e-8;
 }
 function batchQuantity(current: number, max: number, order: Order) {
   if (typeof order === "number") return order;

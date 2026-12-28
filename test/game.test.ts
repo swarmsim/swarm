@@ -409,11 +409,50 @@ test("fixed batches reject both directions of rounding and Max charges the actua
   c.stock.drone = 0.23;
   assert.equal(quote(c, "drone", 1).canBuy, true);
 });
+test("50% and Max stay purchasable as fractional greater queens accumulate", () => {
+  const c = start(0);
+  c.ascensions = 6;
+  Object.assign(c.stock, {
+    meat: 2.28e42,
+    larva: 202e12,
+    nest: 1.236e15,
+    greaterqueen: 35.55e9,
+    hive: 294495.678,
+  });
+  for (const ms of [0, 251, 502, 753, 1255]) {
+    const live = advance(c, ms);
+    for (const order of ["half", "max"] as const) {
+      const quantity = Math.floor(
+        live.stock.nest / (order === "half" ? 20000 : 10000),
+      );
+      const q = quote(live, "greaterqueen", order);
+      assert.equal(q.quantity, quantity);
+      assert.equal(q.tooSmall, false);
+      const next = buy(live, "greaterqueen", order);
+      assert.equal(next.stock.greaterqueen, live.stock.greaterqueen + quantity);
+      assert.equal(next.stock.nest, live.stock.nest - 10000 * quantity);
+      assert.equal(next.stock.larva, live.stock.larva - quantity);
+    }
+  }
+});
+test("a small hatch cannot discard a material fraction of a worker", () => {
+  const c = start(0);
+  c.stock.drone = 2 ** 51 - 0.25;
+  assert.throws(() => buy(c, "drone", 1));
+  // Crossing 2^45 rounds by 1/256, exactly one part in 1e8 of 390625.
+  Object.assign(c.stock, { drone: 2 ** 45 - 1 / 256, meat: 1e7, larva: 1e6 });
+  assert.throws(() => buy(c, "drone", 390624));
+  assert.equal(buy(c, "drone", 390625).stock.larva, 609375);
+});
 test("an order may not round a half-worker up when crossing a precision boundary", () => {
   const c = start(0);
   c.stock.drone = 2 ** 52 - 0.5;
   assert.equal(quote(c, "drone", 2).canBuy, false);
   assert.throws(() => buy(c, "drone", 2));
+  c.stock.meat = 1e12;
+  c.stock.larva = 1e9;
+  assert.throws(() => buy(c, "drone", "max"));
+  assert.throws(() => buy(c, "drone", "half"));
 });
 test("integer normalization corrects a two-epsilon residual but leaves real fractions alone", () => {
   const c = start(0);
