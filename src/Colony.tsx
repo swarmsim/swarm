@@ -106,11 +106,9 @@ export function World({
           ) : (
             <button onClick={showBoard}>
               <span>
-                <Trophy /> {t("world.rank")}
+                <Trophy /> {t("world.rank")} <ArrowUpRight />
               </span>
-              <strong>
-                {rank ? "#" + rank : "–"} <ArrowUpRight size={17} />
-              </strong>
+              <strong>{rank ? "#" + rank : "–"}</strong>
             </button>
           )}
         </div>

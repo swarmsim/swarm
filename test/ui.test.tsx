@@ -1221,16 +1221,17 @@ it("shows nearby rivals, the next higher score and yesterday's movement", async 
   vi.stubGlobal("fetch", async () =>
     Response.json({
       metric: "harvest",
-      rows: [leader],
+      rows: [leader, row("d", "Atlas", 2, 4000, 98547)],
       leader,
       next,
       nearby: [next, you],
       you,
-      total: 90,
+      total: 100000,
     }),
   );
   render(<Board id="a" />);
   await screen.findByText("#68");
+  expect(screen.getByText("+98547")).toBeTruthy();
   expect(
     screen.getByText("Gap to next rank").parentElement?.textContent,
   ).toContain("40");

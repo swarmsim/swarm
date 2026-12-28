@@ -24,7 +24,7 @@ export const en = {
   "project.body":
     "One project at a time uses {percent}% of new biomass. Below its minimum rate, both funding and progress pause. They resume automatically, even offline. All production counts toward your lifetime total. Progress and rewards survive ascension.",
   "project.requirement":
-    "Unlock projects at {n} lifetime biomass. You have {have}.",
+    "Unlock projects at {n} lifetime biomass.\nYou have {have}.",
   "project.funding": "{percent}% of new biomass",
   "project.minimum": "Minimum · {rate}/s",
   "project.gross": "Gross biomass · {rate}/s",
@@ -292,6 +292,7 @@ export const en = {
   "evolution.progress": "{have} / {need} energy",
   "evolution.remaining": "{remaining} energy left to reach {need}",
   "evolution.wait": "Ready in {time}",
+  "evolution.ready": "Ready to ascend",
   "evolution.ascend": "Ascend",
   "evolution.energyTitle": "Generate energy",
   "evolution.energyBody":

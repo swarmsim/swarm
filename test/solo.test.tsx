@@ -568,6 +568,7 @@ it("tracks the rising energy target across offline production, ascension and rel
   expect(button.hasAttribute("disabled")).toBe(false);
   expect(screen.getByText("2,600 / 2,600 energy")).toBeTruthy();
   expect(screen.queryByText(/Ready in/)).toBeNull();
+  expect(screen.getByText("Ready to ascend")).toBeTruthy();
   press("Ascend");
   const confirmation = screen.getByRole("dialog", { name: "Ascend now?" });
   expect(confirmation.textContent).toContain(
@@ -580,6 +581,7 @@ it("tracks the rising energy target across offline production, ascension and rel
   press("Ascend");
   press("Reset and ascend");
   await screen.findByText("0 / 6,400 energy");
+  expect(screen.queryByText("Ready to ascend")).toBeNull();
   expect(screen.queryByText(/Ready in/)).toBeNull();
   view.unmount();
   setLanguage("de");

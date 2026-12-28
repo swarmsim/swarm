@@ -25,7 +25,7 @@ export const de: Record<Key, string> = {
   "project.body":
     "Ein Projekt nutzt {percent} % deiner neuen Biomasse. Unter der Mindestrate pausieren Beitrag und Fortschritt. Beide starten automatisch wieder, auch offline. Deine gesamte Produktion zählt zur Gesamtbiomasse. Fortschritt und Belohnungen bleiben beim Aufstieg erhalten.",
   "project.requirement":
-    "Projekte werden ab {n} Gesamtbiomasse freigeschaltet. Du hast {have}.",
+    "Projekte werden ab {n} Gesamtbiomasse freigeschaltet.\nDu hast {have}.",
   "project.funding": "{percent} % der Produktion",
   "project.minimum": "Mindestrate · {rate}/s",
   "project.gross": "Bruttoproduktion · {rate}/s",
@@ -296,6 +296,7 @@ export const de: Record<Key, string> = {
   "evolution.progress": "{have} / {need} Energie",
   "evolution.remaining": "Noch {remaining} Energie bis zum Ziel von {need}",
   "evolution.wait": "Bereit in {time}",
+  "evolution.ready": "Bereit zum Aufstieg",
   "evolution.ascend": "Aufsteigen",
   "evolution.energyTitle": "Energie erzeugen",
   "evolution.energyBody":

@@ -235,6 +235,7 @@ nav button[aria-current]:after,
 }
 main {
   padding-top: 26px;
+  font-variant-numeric: tabular-nums;
 }
 .panel,
 .evolution .resources {
@@ -283,6 +284,7 @@ main {
     linear-gradient(0deg, #08101b73, transparent 30%);
 }
 .worldContent {
+  width: 100%;
   padding: 0 3.8%;
 }
 .eyebrow {
@@ -299,7 +301,8 @@ main {
   margin: 10px 0 30px;
 }
 .summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: min(48%, 180px) 1fr;
   align-items: center;
 }
 .summary > div,
@@ -310,8 +313,8 @@ main {
 }
 .summary > :nth-child(2) {
   border-left: 1px solid #ffffff36;
-  margin-left: 30px;
   padding-left: 30px;
+  justify-self: start;
 }
 .summary span {
   display: flex;
@@ -330,11 +333,11 @@ main {
   color: var(--mint);
 }
 .summary strong {
-  display: flex;
-  align-items: center;
-  gap: 9px;
   font-size: 28px;
   line-height: 1.12;
+}
+.summary button strong {
+  min-width: 7.5ch;
 }
 .expand {
   position: absolute;
@@ -449,7 +452,6 @@ footer,
   padding: 12px 0;
   gap: 20px;
   min-height: 130px;
-  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .portrait {
@@ -500,6 +502,7 @@ footer,
   font:
     600 13px "Inter Variable",
     sans-serif;
+  font-variant-numeric: inherit;
   letter-spacing: 0;
   flex-basis: calc(8ch + 16px);
 }
@@ -579,9 +582,6 @@ footer,
 .ticker .art {
   grid-row: 1 / 3;
   font-size: 24px;
-}
-.ticker b {
-  font-variant-numeric: tabular-nums;
 }
 .ticker small {
   font-size: 12px;
@@ -703,9 +703,6 @@ footer,
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mint);
-}
-.nextGoal b {
-  font-variant-numeric: tabular-nums;
 }
 .rename > div {
   display: flex;
@@ -987,12 +984,8 @@ form .primary {
   color: var(--mint);
   font-size: 13px;
 }
-.stats,
-.comparison > div {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
 .stats {
+  display: grid;
   padding: 24px;
   margin: 24px 0;
 }
@@ -1035,10 +1028,11 @@ th[aria-sort="descending"] {
 }
 table {
   width: 100%;
+  table-layout: fixed;
+  min-width: 1030px;
   border-collapse: collapse;
-  white-space: nowrap;
   text-align: right;
-  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 th,
 td {
@@ -1049,6 +1043,15 @@ th {
   font-size: 13px;
   background: #0d121a;
   color: var(--mute);
+}
+th:first-child {
+  width: 72px;
+}
+:is(th, td):first-child {
+  padding-inline: 6px;
+}
+th:nth-child(2) {
+  width: 20%;
 }
 th:nth-child(2),
 td:nth-child(2) {
@@ -1066,18 +1069,23 @@ tbody tr:hover,
   background: #15302f;
 }
 .comparison > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 14px 0;
   border-bottom: 1px solid var(--border);
   font-size: 13px;
   gap: 16px;
   align-items: center;
 }
-/* Long German compounds break at syllables, never mid-letter. */
+/* Prefer syllable breaks for long German labels. */
 .comparison > div > span {
   hyphens: auto;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
-.comparison > div:first-child b,
+.comparison > div:first-child b {
+  overflow-wrap: anywhere;
+}
 .who span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1107,9 +1115,9 @@ tbody tr:hover,
   margin-top: 7px;
 }
 .comparison b > span {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+  display: grid;
+  grid-template-rows: auto minmax(14px, auto);
+  gap: 2px;
 }
 .comparison small {
   font-size: 11px;
@@ -1170,6 +1178,10 @@ tbody tr:hover,
 }
 .evolution progress {
   margin-top: 20px;
+}
+.energyStatus {
+  display: grid;
+  align-content: space-between;
 }
 .ascensionBonus {
   display: flex;
@@ -1322,7 +1334,6 @@ tbody tr:hover,
     background-position: 66% 30%;
   }
   .summary > :nth-child(2) {
-    margin-left: 18px;
     padding-left: 18px;
   }
   .resource {
@@ -1542,6 +1553,12 @@ tbody tr:hover,
     padding-inline: 6px;
   }
   /* Rank, player and the selected metric fit a phone without scrolling. */
+  table {
+    min-width: 0;
+  }
+  th:nth-child(2) {
+    width: auto;
+  }
   th:nth-child(n + 4),
   td:nth-child(n + 4) {
     display: none;
@@ -1549,12 +1566,6 @@ tbody tr:hover,
   th,
   td {
     padding: 15px 10px;
-  }
-  td:nth-child(2) {
-    max-width: 0;
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   /* Headers may wrap so player names get the room, not the column titles. */
   th {
@@ -1565,7 +1576,7 @@ tbody tr:hover,
     text-align: right;
   }
   th:nth-child(3) {
-    min-width: 104px;
+    width: 116px;
   }
   .evolution .panel {
     padding: 20px;
@@ -1587,7 +1598,7 @@ tbody tr:hover,
   }
   /* Each measure gets its own label line above the two bars. */
   .comparison > div {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px 12px;
   }
   .comparison > div > span:first-child {
@@ -1619,6 +1630,19 @@ tbody tr:hover,
   }
 }
 @media (max-width: 450px) {
+  .energyStatus:has(> :nth-child(2)) {
+    min-height: 3lh;
+  }
+  .summary > :nth-child(2) {
+    padding-left: 10px;
+  }
+  .expand {
+    top: 10px;
+    bottom: auto;
+  }
+  .world .eyebrow {
+    padding-right: 40px;
+  }
   /* The whole hint line opens its tab; the chevron says so on phones. */
   .guideStrip b {
     display: none;
@@ -1678,6 +1702,15 @@ tbody tr:hover,
   }
 }
 @media (max-width: 375px) {
+  .ticker .wrap {
+    width: calc(100% - 12px);
+  }
+  .ticker .art {
+    font-size: 16px;
+  }
+  .world .summary strong {
+    font-size: 20px;
+  }
   .tabs svg,
   nav svg {
     display: none;
@@ -2014,6 +2047,7 @@ dialog:has(> section > .deviceSignIn) h2 {
 .recordList dd {
   margin: 6px 0 0;
   font: 600 clamp(18px, 2vw, 24px)/1.2 var(--display);
+  font-variant-numeric: inherit;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
@@ -2023,19 +2057,23 @@ dialog:has(> section > .deviceSignIn) h2 {
   margin: 12px 0;
 }
 .board .stats {
-  grid-template-columns: 1.4fr 0.8fr 1fr 1fr;
+  grid-template-columns: 1.3fr 0.9fr 1fr 1fr;
   gap: 16px;
 }
 .board .joinBoard {
   color: var(--mint);
 }
-.place,
 .boardViews {
   display: inline-flex;
   align-items: center;
 }
 .place {
-  gap: 7px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 34px;
+  gap: 2px;
 }
 .place small {
   color: var(--mute);
@@ -2200,6 +2238,8 @@ td .emblem {
   background: var(--bg);
 }
 .collectionLink span {
+  min-width: 6ch;
+  white-space: nowrap;
   color: var(--mute);
   margin: 0 3px;
 }
@@ -2212,6 +2252,7 @@ td .emblem {
   max-width: 85ch;
 }
 .lockedProjects {
+  white-space: pre-line;
   margin-bottom: 10px;
   line-height: 1.55;
   color: #ffda91;
@@ -2304,10 +2345,6 @@ td .emblem {
   font-size: 13px;
   color: var(--mute);
 }
-.projectTime time,
-.projectStatus {
-  font-variant-numeric: tabular-nums;
-}
 .projectTime time {
   color: var(--text);
 }
@@ -2322,7 +2359,7 @@ td .emblem {
 }
 .achievement {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr 108px;
   align-items: center;
   gap: 16px;
   padding: 17px;
@@ -2342,6 +2379,9 @@ td .emblem {
 .achievement[data-earned="false"] h3,
 .achievement > svg:last-child {
   color: var(--mute);
+}
+.achievement > svg:last-child {
+  justify-self: center;
 }
 .achievement[data-earned="false"] :first-child:is(img, svg) {
   filter: grayscale(0.85);
@@ -2431,8 +2471,8 @@ td .emblem {
   }
   .achievement .art,
   .achievement .emblem {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
   }
   .achievement h3 {
     font-size: 17px;
@@ -2442,8 +2482,19 @@ td .emblem {
   }
 }
 @media (max-width: 480px) {
-  .achievement .secondary {
-    grid-column: 2/4;
+  .achievement > div {
+    display: contents;
+  }
+  .achievement > :last-child {
+    grid-area: 1 / 3;
+  }
+  .achievement p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .achievement h3 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
   .collectionLink {
     padding: 9px 12px;

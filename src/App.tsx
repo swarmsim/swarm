@@ -97,11 +97,12 @@ function EnergyProgress({ c, cost }: { c: Colony; cost: number }) {
   const { energy } = c.stock;
   const { seconds } = eta(c, { energy: cost });
   const remaining = cost - energy;
+  const ready = remaining <= 0;
   const have = format(energy, 2),
     need = format(cost);
   // Compact numbers can look identical just before the threshold.
   const label =
-    remaining > 0 && have === need
+    !ready && have === need
       ? t("evolution.remaining", { remaining: formatGap(remaining), need })
       : t("evolution.progress", { have, need });
   return (
@@ -112,10 +113,16 @@ function EnergyProgress({ c, cost }: { c: Colony; cost: number }) {
         value={energy}
         max={cost}
       />
-      <p>{label}</p>
-      {remaining > 0 && seconds !== undefined && (
-        <p>{t("evolution.wait", { time: countdown(seconds * 1000) })}</p>
-      )}
+      <p className="energyStatus">
+        <span>{label}</span>
+        {seconds !== undefined && (
+          <span className={ready ? "win" : undefined}>
+            {ready
+              ? t("evolution.ready")
+              : t("evolution.wait", { time: countdown(seconds * 1000) })}
+          </span>
+        )}
+      </p>
     </>
   );
 }

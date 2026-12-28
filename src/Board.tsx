@@ -145,7 +145,7 @@ function Movement({ change }: { change?: number }) {
   return (
     <span className={change > 0 ? "gain" : "loss"}>
       {change > 0 ? "+" : "−"}
-      {format(Math.abs(change))}
+      {Math.abs(change)}
     </span>
   );
 }
