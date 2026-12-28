@@ -301,8 +301,8 @@ export const de: Record<Key, string> = {
   "evolution.energyBody":
     "Brüte Schwärmlinge aus, um Territorium zu gewinnen. Dein erster Nexus kostet unter Gebäude {meat} Biomasse und {territory} Territorium. Baue weitere, um schneller aufzusteigen, auch wenn du offline bist.",
   "evolution.confirmTitle": "Jetzt aufsteigen?",
-  "evolution.confirmBody":
-    "Deine Kolonie wird sofort zurückgesetzt. Dein Produktionsbonus steigt auf ×{n}.",
+  "evolution.bonus": "Produktionsbonus",
+  "evolution.confirmBody": "Deine Kolonie wird sofort zurückgesetzt.",
   "evolution.confirm": "Zurücksetzen und aufsteigen",
 
   "settings.title": "Kolonie-Einstellungen",

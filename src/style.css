@@ -1129,7 +1129,7 @@ tbody tr:hover,
 .empty .art {
   font-size: 50px;
 }
-.evolution > * {
+.evolution > :not(dialog) {
   margin-bottom: 22px;
 }
 .evolution .panel {
@@ -1138,7 +1138,7 @@ tbody tr:hover,
   gap: 32px;
   padding: 35px;
 }
-.evolution .art:not(.resources *) {
+.evolution .panel > .art {
   font-size: clamp(95px, 15vw, 180px);
 }
 .evolution .eyebrow {
@@ -1155,6 +1155,37 @@ tbody tr:hover,
 }
 .evolution progress {
   margin-top: 20px;
+}
+.ascensionBonus {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: linear-gradient(110deg, #16322f, #101e26);
+  border: 1px solid #28504b;
+  border-radius: 12px;
+  color: #b7d6d3;
+}
+.ascensionBonus .art {
+  font-size: clamp(44px, 12vw, 60px);
+}
+.ascensionBonus strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 21px;
+  color: var(--text);
+}
+.ascensionBonus b {
+  color: var(--mint);
+}
+.evolution dialog button {
+  min-height: 44px;
+}
+.evolution dialog .icon {
+  min-width: 44px;
+}
+.evolution dialog .primary {
+  padding-inline: 10px;
 }
 .loading {
   display: flex;
@@ -1535,7 +1566,7 @@ tbody tr:hover,
     gap: 14px;
     display: block;
   }
-  .evolution .art:not(.resources *) {
+  .evolution .panel > .art {
     font-size: 75px;
     margin-bottom: 14px;
   }

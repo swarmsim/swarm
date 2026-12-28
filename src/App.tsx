@@ -177,21 +177,30 @@ function Evolution({ c, act, busy }: Controls) {
       )}
       {confirm && (
         <Modal title={t("evolution.confirmTitle")} close={() => set(false)}>
-          <p>
-            {t("evolution.confirmBody", {
-              n: format(ascensionBonus(c.ascensions + 1)),
-            })}
-          </p>
-          <button
-            className="primary"
-            disabled={!ready || busy}
-            onClick={() => {
-              act({ type: "ascend" });
-              set(false);
-            }}
-          >
-            {t("evolution.confirm")}
-          </button>
+          <div className="ascensionBonus">
+            <Art id="adaptation" />
+            <div>
+              {t("evolution.bonus")}
+              <strong>
+                ×{format(multiplier)} →{" "}
+                <b>×{format(ascensionBonus(c.ascensions + 1))}</b>
+              </strong>
+            </div>
+          </div>
+          <p>{t("evolution.confirmBody")}</p>
+          <div className="saveButtons">
+            <button onClick={() => set(false)}>{t("backup.cancel")}</button>
+            <button
+              className="primary"
+              disabled={!ready || busy}
+              onClick={() => {
+                act({ type: "ascend" });
+                set(false);
+              }}
+            >
+              {t("evolution.confirm")}
+            </button>
+          </div>
         </Modal>
       )}
     </div>

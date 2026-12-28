@@ -569,7 +569,15 @@ it("tracks the rising energy target across offline production, ascension and rel
   expect(screen.getByText("2,600 / 2,600 energy")).toBeTruthy();
   expect(screen.queryByText(/Ready in/)).toBeNull();
   press("Ascend");
-  expect(screen.getByText(/bonus will increase to ×4/)).toBeTruthy();
+  const confirmation = screen.getByRole("dialog", { name: "Ascend now?" });
+  expect(confirmation.textContent).toContain(
+    "Your colony will reset immediately.",
+  );
+  expect(confirmation.textContent).toMatch(/Production bonus.*×2.*×4/);
+  press("Cancel");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByText("2,600 / 2,600 energy")).toBeTruthy();
+  press("Ascend");
   press("Reset and ascend");
   await screen.findByText("0 / 6,400 energy");
   expect(screen.queryByText(/Ready in/)).toBeNull();
