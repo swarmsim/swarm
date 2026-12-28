@@ -1196,6 +1196,10 @@ tbody tr:hover,
 .evolution dialog button {
   min-height: 44px;
 }
+.evolution dialog button:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 1px;
+}
 .evolution dialog .icon {
   min-width: 44px;
 }
