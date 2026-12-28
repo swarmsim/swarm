@@ -82,17 +82,32 @@ it("warns when browser storage is blocked", async () => {
   await screen.findByText(/Enable browser storage/);
   expect(screen.queryByText("Saved in this browser")).toBeNull();
 });
-it("does not apply an order that cannot be saved", async () => {
+it("reports a failed save until a retry succeeds and applies the order only once", async () => {
   render(<App />);
   await screen.findByText("Vesper Prime");
-  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-    throw new DOMException("full", "QuotaExceededError");
-  });
+  expect(screen.getByText("Saved in this browser")).toBeTruthy();
   press("Hatch 1 Drone");
-  expect((await screen.findByRole("alert")).textContent).toContain(
-    "Could not save",
-  );
-  expect(screen.getByRole("heading", { name: "Drone 0" })).toBeTruthy();
+  await screen.findByRole("heading", { name: "Drone 1" });
+  const saved = localStorage.getItem(saveKey);
+  const write = vi
+    .spyOn(Storage.prototype, "setItem")
+    .mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+  press("Hatch 1 Drone");
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).toContain("Could not save");
+  expect(screen.queryByText("Saved in this browser")).toBeNull();
+  expect(screen.getByRole("heading", { name: "Drone 1" })).toBeTruthy();
+  expect(localStorage.getItem(saveKey)).toBe(saved);
+  fireEvent.click(alert);
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByText("Save failed")).toBeTruthy();
+  write.mockRestore();
+  press("Hatch 1 Drone");
+  await screen.findByRole("heading", { name: "Drone 2" });
+  expect(screen.getByText("Saved in this browser")).toBeTruthy();
+  expect(screen.queryByText("Save failed")).toBeNull();
 });
 it("updates the colony on a save in another tab and rejects a stale purchase", async () => {
   render(<App />);
@@ -436,6 +451,8 @@ it("offers to resume an existing save after a clock rollback without editing it 
   render(<App />);
   await screen.findByText("Vega");
   expect(localStorage.getItem(saveKey)).toBe(raw);
+  expect(screen.getByText(/This save is ahead of your clock/)).toBeTruthy();
+  expect(screen.getByText("Saved in this browser")).toBeTruthy();
   press("Adjust time");
   await waitFor(() => expect(screen.queryByText("Adjust time")).toBeNull());
   expect(
@@ -528,6 +545,8 @@ it("warns when a clock checkpoint cannot be saved and preserves the visible bala
   time.mockReturnValue(11800000);
   fireEvent(document, new Event("visibilitychange"));
   await screen.findByText(/Keep this tab open/);
+  expect(screen.getByText("Save failed")).toBeTruthy();
+  expect(screen.queryByText("Saved in this browser")).toBeNull();
   expect(document.querySelector(".resource.meat strong")?.textContent).toBe(
     "3,625",
   );
@@ -535,6 +554,7 @@ it("warns when a clock checkpoint cannot be saved and preserves the visible bala
   press("Adjust time");
   await waitFor(() => expect(screen.queryByText("Adjust time")).toBeNull());
   expect(JSON.parse(localStorage.getItem(saveKey)!).colony.harvest).toBe(3600);
+  expect(screen.getByText("Saved in this browser")).toBeTruthy();
 });
 
 it("tracks the rising energy target across offline production, ascension and reload", async () => {

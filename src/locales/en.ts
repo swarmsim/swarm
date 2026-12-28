@@ -118,6 +118,7 @@ export const en = {
   "solo.title": "Single player",
   "solo.loading": "Opening local colony…",
   "solo.saved": "Saved in this browser",
+  "solo.failed": "Save failed",
   "solo.privacy":
     "Your colony and name stay in this browser. Clearing site data removes your save.",
   "solo.unavailable":

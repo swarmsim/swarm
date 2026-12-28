@@ -120,6 +120,7 @@ export const de: Record<Key, string> = {
   "solo.title": "Einzelspieler",
   "solo.loading": "Lokale Kolonie wird geöffnet…",
   "solo.saved": "In diesem Browser gespeichert",
+  "solo.failed": "Speichern fehlgeschlagen",
   "solo.privacy":
     "Deine Kolonie und dein Name bleiben in diesem Browser. Wenn du die Websitedaten löschst, geht dein Spielstand verloren.",
   "solo.unavailable":

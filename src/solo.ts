@@ -58,7 +58,7 @@ function useCheckpoint(player: Player | undefined, at?: number) {
       live = false;
     };
   }, [player, at]);
-  return failed;
+  return at !== undefined && failed;
 }
 
 function useProduction(player?: Player) {
@@ -105,6 +105,7 @@ export function useSolo() {
     useLocalPlayer();
   const { colony, ahead, unsaved } = useProduction(player);
   const [busy, setBusy] = useState(false);
+  const [writeFailed, setWriteFailed] = useState(false);
   const [error, setError] = useState<Key>();
   const clear = () => setError(undefined);
   async function send(action: LocalAction) {
@@ -116,11 +117,13 @@ export function useSolo() {
       setPlayer(
         await locked(() => saveAction(localStorage, shown, action, Date.now())),
       );
+      setWriteFailed(false);
       return true;
     } catch (e) {
       const key = actionError(e);
       setError(key);
-      if (key !== "solo.writeError") await load();
+      if (key === "solo.writeError") setWriteFailed(true);
+      else await load();
       return false;
     } finally {
       setBusy(false);
@@ -133,6 +136,7 @@ export function useSolo() {
     send,
     restore: (backup: Backup) => send({ type: "restore", backup }),
     unsaved,
+    saveFailed: writeFailed || unsaved,
     adjust: ahead ? () => send({ type: "adjust" }) : undefined,
     reset: () => send({ type: "reset" }),
     busy,

@@ -920,6 +920,10 @@ footer {
   border-top: 1px solid var(--rule);
   font-size: 12px;
 }
+footer .saveFailed,
+footer .saveFailed svg {
+  color: #ffc1bf;
+}
 dialog {
   border: 1px solid #314352;
   border-radius: 18px;
@@ -974,6 +978,19 @@ form .primary {
   border-radius: 8px;
   color: #ffc1bf;
   margin-bottom: 16px;
+}
+main.wrap > button[role="alert"] {
+  position: fixed;
+  inset: auto 0 env(safe-area-inset-bottom, 0px);
+  margin-inline: auto;
+  width: fit-content;
+  max-width: min(92%, 560px);
+  z-index: 21;
+}
+.clockNotice.saveFailed {
+  position: sticky;
+  top: 56px;
+  z-index: 21;
 }
 .board h1,
 .evolution h1 {

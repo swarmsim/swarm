@@ -18,6 +18,7 @@ import {
   VolumeX,
   ArrowUpRight,
   Check,
+  TriangleAlert,
   Lock,
   Orbit,
 } from "lucide-react";
@@ -299,14 +300,15 @@ function Alerts({
     </>
   );
 }
-function Status({ offline, busy }: { offline: boolean; busy: boolean }) {
+function Status({ game }: { game: Game }) {
+  const { offline, busy } = game;
+  const failed = "saveFailed" in game && game.saveFailed;
+  const label = failed ? "solo.failed" : savedLabel;
   return (
     <footer>
-      <span>
-        <Check />{" "}
-        {t(
-          offline ? "status.reconnecting" : busy ? "status.saving" : savedLabel,
-        )}
+      <span className={failed ? "saveFailed" : undefined}>
+        {failed ? <TriangleAlert /> : <Check />}{" "}
+        {t(offline ? "status.reconnecting" : busy ? "status.saving" : label)}
       </span>
       <a href="https://github.com/Endogen/swarm">Swarm Simulator · GPLv3</a>
     </footer>
@@ -523,7 +525,10 @@ function ProfileSettings({
 function ClockNotice({ game }: { game: Game }) {
   if (!("adjust" in game) || !game.adjust) return null;
   return (
-    <div role="alert" className="clockNotice">
+    <div
+      role="alert"
+      className={game.unsaved ? "clockNotice saveFailed" : "clockNotice"}
+    >
       {t(game.unsaved ? "solo.checkpoint" : "solo.clock")}{" "}
       <button disabled={game.busy} onClick={game.adjust}>
         {t("solo.adjust")}
@@ -625,7 +630,7 @@ export function App() {
           key={player.id}
           {...{ page, me, controls, motion, rank, go, guide }}
         />
-        <Status offline={offline} busy={busy} />
+        <Status game={game} />
       </main>
       {modal && (
         <Modal title={t("settings.title")} close={close}>
