@@ -1,16 +1,46 @@
 {
-    "license": "GPL-3.0",
-    "scripts": {
-        "install:link": "(cd tables && yarn link) && (cd swarmsim-ts && yarn link && yarn link @swarmsim/tables) && (cd swarmsim-coffee && yarn link @swarmsim/tables && yarn link @swarmsim/ts)",
-        "install": "yarn run install:link && (cd tables && yarn install) && (cd swarmsim-ts && yarn install) && (cd swarmsim-coffee && yarn install)",
-        "start": "(cd tables && yarn build) && (cd swarmsim-ts && yarn build) && concurrently -k 'cd swarmsim-coffee && yarn start' 'cd swarmsim-ts && yarn watch'",
-        "build": "(cd tables && yarn build) && (cd swarmsim-ts && yarn build) && (cd swarmsim-coffee && yarn build && cp -rp dist ..)",
-        "build:docker": "(cd tables && yarn build) && (cd swarmsim-ts && yarn build) && (cd swarmsim-coffee && yarn build:docker && cp -rp dist ..)",
-        "start:dist": "serve dist",
-        "test": "(cd tables && yarn build && yarn test) && (cd swarmsim-ts && yarn build && yarn test) && (cd swarmsim-coffee && yarn test)"
-    },
-    "devDependencies": {
-        "concurrently": "^7.6.0",
-        "serve": "^14.1.2"
-    }
+  "name": "swarm-colony",
+  "license": "GPL-3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "build:solo": "tsc --noEmit && vite build --mode solo --base=/swarm/ --outDir dist-solo",
+    "prestart": "npm run build",
+    "start": "node server/main.ts",
+    "test": "node --test test/*.test.ts && vitest run test/*.test.tsx",
+    "coverage": "mkdir -p coverage && node --experimental-test-coverage --test-coverage-include=\"game/*.ts\" --test-coverage-include=\"server/*.ts\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout --test test/*.test.ts && vitest run test/*.test.tsx --coverage --coverage.include='src/**' --coverage.reportsDirectory=coverage/ui --coverage.reporter=lcov --coverage.reporter=text && cat coverage/ui/lcov.info >> coverage/lcov.info"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@tabler/icons-react": "^3.58.0",
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/compression": "^1.8.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.2.0",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
 }

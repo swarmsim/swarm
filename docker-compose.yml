@@ -1,7 +1,13 @@
-# Run the static site built by the Dockerfile.
-# `docker compose up --build`, then visit http://localhost:2015
 services:
   main:
     build: .
     ports:
-      - "2015:80"
+      - "${PORT:-2015}:2015"
+    environment:
+      SECURE_COOKIE: "${SECURE_COOKIE:-0}"
+      TRUST_PROXY: "${TRUST_PROXY:-}"
+    volumes:
+      - colonies:/app/data
+    restart: unless-stopped
+volumes:
+  colonies:

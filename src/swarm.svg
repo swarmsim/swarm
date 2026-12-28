@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop stop-color="#baffed"/>
+      <stop offset=".45" stop-color="#63f2cc"/>
+      <stop offset="1" stop-color="#18bba6"/>
+    </linearGradient>
+    <g id="wing">
+      <path d="M0 5Q15 10 22 22L20 34Q4 29 0 5Z" fill="url(#shell)"/>
+      <path d="M0 5Q10 21 21 26L20 34Q4 29 0 5Z" fill="#22b9ad"/>
+      <path d="M1 30L20 39 23 48Q9 45 1 30Z" fill="#4aebc4"/>
+    </g>
+  </defs>
+  <use href="#wing"/>
+  <use href="#wing" transform="translate(64) scale(-1 1)"/>
+  <path fill="url(#shell)" fill-rule="evenodd" d="M18 0Q27 3 30 9H34Q37 3 46 0L42 11 43 17 32 25 21 17 22 11ZM24 12L30 15V19L25 16ZM40 12L34 15V19L39 16Z"/>
+  <path fill="url(#shell)" d="M32 30L40 24 40 36 32 41 24 36 24 24Z"/>
+  <path fill="#48e7c2" d="M24 41L32 46 40 41 32 63Z"/>
+</svg>

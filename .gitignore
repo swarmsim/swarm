@@ -1,4 +1,8 @@
-/node_modules
-/dist
-/.tmp
-/*.log
+node_modules/
+*.log
+dist/
+dist-solo/
+data/
+.metrics/
+coverage/
+target/
